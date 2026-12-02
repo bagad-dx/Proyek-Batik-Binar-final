@@ -221,7 +221,7 @@
   }
 
   /* ---------- register.html (2 langkah: data diri -> verifikasi OTP) ----------
-     Kode OTP 6 digit dikirim NYATA ke Email (SMTP) atau WhatsApp (Fonnte),
+     Kode OTP 6 digit dikirim NYATA ke Email (SMTP),
      berlaku 10 menit, maks 5x salah. Bila pengiriman gagal, pendaftaran
      ditolak dengan pesan error.
      MODE DEMO (pengaturan_otp.demo = 1): backend juga mengembalikan
@@ -246,8 +246,6 @@
       '<div class="otp-channels">' +
       '<label class="otp-channel"><input type="radio" name="otpChannel" value="email" checked>' +
       '<span class="otp-channel-card"><b>Email / Gmail</b><small id="otpChannelEmailHint">Memeriksa...</small></span></label>' +
-      '<label class="otp-channel"><input type="radio" name="otpChannel" value="wa">' +
-      '<span class="otp-channel-card"><b>WhatsApp</b><small id="otpChannelWaHint">Memeriksa...</small></span></label>' +
       '</div>';
     if (submitBtn) form.insertBefore(channelBox, submitBtn);
 
@@ -262,7 +260,7 @@
       '<p class="service-desc" id="otpInfo">Meminta kode...</p>' +
       '<div id="otpDemoBox" class="otp-demo-box" style="display:none;">' +
       '<span class="otp-demo-badge">MODE DEMO</span>' +
-      '<p class="service-desc" style="margin:6px 0 2px;">Kode OTP demo Anda &mdash; tidak perlu cek email/WA:</p>' +
+      '<p class="service-desc" style="margin:6px 0 2px;">Kode OTP demo Anda &mdash; tidak perlu cek email:</p>' +
       '<div class="otp-demo-code" id="otpDemoCode">------</div>' +
       '<p class="service-desc" style="margin-top:4px;">Kode sudah diisikan otomatis ke kolom di bawah. Ini hanya untuk demo, matikan sebelum go-live.</p>' +
       '</div>' +
@@ -303,13 +301,12 @@
       });
 
       if (emailOk) radio('email').checked = true;
-      else if (waOk) radio('wa').checked = true;
 
-      if (!emailOk && !waOk) {
+      if (!emailOk) {
         const warn = document.createElement('p');
         warn.className = 'service-desc';
         warn.style.cssText = 'color:#991B1B;font-weight:600;margin-top:8px;';
-        warn.textContent = 'Verifikasi OTP belum aktif. Hubungi admin untuk mengisi pengaturan Email/WhatsApp.';
+        warn.textContent = 'Verifikasi OTP belum aktif. Hubungi admin untuk mengisi pengaturan Email.';
         channelBox.appendChild(warn);
         if (submitBtn) submitBtn.disabled = true;
       }
@@ -353,7 +350,7 @@
       input.value = '';
       const demoBox = document.getElementById('otpDemoBox');
       if (demoCode) {
-        document.getElementById('otpInfo').textContent = 'Mode demo aktif: kode OTP tampil di kotak di bawah, tidak perlu cek email/WA.';
+        document.getElementById('otpInfo').textContent = 'Mode demo aktif: kode OTP tampil di kotak di bawah, tidak perlu cek email.';
         document.getElementById('otpDemoCode').textContent = demoCode;
         if (demoBox) demoBox.style.display = '';
         input.value = demoCode;

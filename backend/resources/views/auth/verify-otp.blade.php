@@ -26,12 +26,8 @@
       <div class="form-group"><label class="form-label">Tidak menerima kode? Kirim ulang ke</label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <label style="flex:1;min-width:120px;cursor:{{ $emailReady ? 'pointer' : 'not-allowed' }};opacity:{{ $emailReady ? '1' : '.5' }};">
-            <input type="radio" name="channel" value="email" {{ $channel === 'email' ? 'checked' : '' }} {{ $emailReady ? '' : 'disabled' }}>
+            <input type="radio" name="channel" value="email" checked {{ $emailReady ? '' : 'disabled' }}>
             <b>Email</b> <small style="color:#888;">{{ $emailReady ? '' : '(belum diisi admin)' }}</small>
-          </label>
-          <label style="flex:1;min-width:120px;cursor:{{ $waReady ? 'pointer' : 'not-allowed' }};opacity:{{ $waReady ? '1' : '.5' }};">
-            <input type="radio" name="channel" value="wa" {{ $channel === 'wa' ? 'checked' : '' }} {{ $waReady ? '' : 'disabled' }}>
-            <b>WhatsApp</b> <small style="color:#888;">{{ $waReady ? '' : '(belum diisi admin)' }}</small>
           </label>
         </div>
       </div>
