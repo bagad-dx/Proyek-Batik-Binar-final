@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Percayai reverse proxy Railway agar skema HTTPS & IP client terbaca akurat
+        $middleware->trustProxies(at: '*');
+
         // Frontend terpisah (folder frontend/, port lain) menembak /api via fetch:
         // aktifkan CORS agar header Access-Control-Allow-Origin terkirim.
         $middleware->append(\Illuminate\Http\Middleware\HandleCors::class);
