@@ -9,15 +9,27 @@
     </div>
     <div class="auth-header">
       <h2>Verifikasi Pendaftaran</h2>
-      @if($localFallback ?? false)
+      @if($demoCode && ! ($emailDeliveryReady ?? false))
+        <p>Mode demo aktif: kode OTP tampil di layar dan tidak dikirim ke email. Berlaku 10 menit, maks 5x salah.</p>
+      @elseif($demoCode)
+        <p>Mode demo aktif: kode OTP dikirim ke <b>{{ $destMasked }}</b> dan juga ditampilkan di layar. Berlaku 10 menit, maks 5x salah.</p>
+      @elseif(($localFallback ?? false) && ($emailEnabled ?? false))
         <p>Mode tes lokal: kode OTP ditulis ke <code>storage/logs/otp-log.log</code>, bukan dikirim ke {{ $channel === 'wa' ? 'WhatsApp' : 'email' }}. Berlaku 10 menit, maks 5x salah.</p>
       @else
         <p>Kode OTP 6 digit dikirim ke <b>{{ $destMasked }}</b> via <b>{{ $channel === 'wa' ? 'WhatsApp' : 'Email' }}</b>. Berlaku 10 menit, maks 5x salah.</p>
       @endif
-      @if($channel === 'email')
+      @if($channel === 'email' && ($emailDeliveryReady ?? false))
         <p class="service-desc" style="margin-top:6px;">Tidak menemukan email? Cek folder <b>Spam / Promosi</b>.</p>
       @endif
     </div>
+    @if($demoCode)
+      <div class="backend-card" style="margin-bottom:16px;text-align:center;border:2px solid #F59E0B;background:#FFFBEB;">
+        <span style="display:inline-block;color:#92400E;font-weight:800;font-size:.78rem;padding:4px 12px;border-radius:999px;background:#FEF3C7;">MODE DEMO</span>
+        <p style="margin:10px 0 4px;">Kode OTP Anda:</p>
+        <div style="font-size:1.8rem;font-weight:800;letter-spacing:8px;color:#92400E;">{{ $demoCode }}</div>
+        <p class="service-desc" style="margin-bottom:0;">Masukkan kode ini pada kolom verifikasi di bawah.</p>
+      </div>
+    @endif
     <form method="POST" action="{{ route('register.otp.verify') }}" novalidate>@csrf
       <div class="form-group"><label for="code" class="form-label">Kode OTP</label><div class="input-wrapper"><input type="text" id="code" name="code" class="form-control" placeholder="••••••" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required autofocus style="text-align:center;font-size:1.4rem;font-weight:800;letter-spacing:8px;"></div></div>
       <button type="submit" class="btn-pill btn-pill-royal auth-submit-btn"><span>Verifikasi & Buat Akun</span><div class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></button>
@@ -27,11 +39,12 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <label style="flex:1;min-width:120px;cursor:{{ $emailReady ? 'pointer' : 'not-allowed' }};opacity:{{ $emailReady ? '1' : '.5' }};">
             <input type="radio" name="channel" value="email" checked {{ $emailReady ? '' : 'disabled' }}>
-            <b>Email</b> <small style="color:#888;">{{ $emailReady ? '' : '(belum diisi admin)' }}</small>
+            <b>{{ $demoCode && ! ($emailDeliveryReady ?? false) ? 'Kode OTP di Layar' : 'Email' }}</b>
+            <small style="color:#888;">{{ $demoCode && ! ($emailDeliveryReady ?? false) ? '(Mode Demo)' : ($emailReady ? '' : '(belum diaktifkan admin)') }}</small>
           </label>
         </div>
       </div>
-      <button type="submit" class="btn-pill btn-pill-blue" id="resendBtn" style="width:100%;justify-content:center;padding:12px;" @if($cooldown > 0) disabled @endif><span id="resendLabel">{{ $cooldown > 0 ? "Kirim ulang dalam {$cooldown}s" : 'Kirim Ulang Kode' }}</span></button>
+      <button type="submit" class="btn-pill btn-pill-blue" id="resendBtn" style="width:100%;justify-content:center;padding:12px;" @if($cooldown > 0 || ! $emailReady) disabled @endif><span id="resendLabel">{{ $cooldown > 0 ? "Kirim ulang dalam {$cooldown}s" : 'Kirim Ulang Kode' }}</span></button>
     </form>
     <p class="auth-switch-text">Salah email/nomor? <a href="{{ route('register') }}">Ulangi pendaftaran</a></p>
   </div>
@@ -50,11 +63,12 @@
     // Cooldown tombol kirim ulang (server tetap menolak bila terlalu cepat).
     const btn = document.getElementById('resendBtn');
     const label = document.getElementById('resendLabel');
+    const canResend = {{ $emailReady ? 'true' : 'false' }};
     let wait = {{ (int) $cooldown }};
     const tick = () => {
       if (!btn || !label) return;
       if (wait <= 0) {
-        btn.disabled = false;
+        btn.disabled = !canResend;
         label.textContent = 'Kirim Ulang Kode';
         return;
       }

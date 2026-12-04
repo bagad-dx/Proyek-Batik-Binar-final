@@ -66,6 +66,7 @@ class OtpFlowTest extends TestCase
                 'channel' => 'email',
                 'via' => 'email',
             ])
+            ->assertJsonMissingPath('demo_code')
             ->assertJsonMissingPath('dev_code');
 
         $code = null;
@@ -227,7 +228,19 @@ class OtpFlowTest extends TestCase
 
     public function test_mode_tes_lokal_menulis_kode_ke_log_bukan_ke_browser(): void
     {
-        Log::spy();
+        $code = null;
+        $assertLocalLog = function ($message, $context) use (&$code) {
+            $code = $context['code'] ?? null;
+
+            return str_contains((string) $message, 'OTP MODE TES LOKAL')
+                && is_string($code) && preg_match('/^\d{6}$/', $code) === 1;
+        };
+        $otpLogger = \Mockery::mock();
+        $otpLogger->shouldReceive('warning')->once()->withArgs($assertLocalLog);
+        Log::shouldReceive('channel')->once()->with('otp')->andReturn($otpLogger);
+        Log::shouldReceive('warning')->once()->withArgs($assertLocalLog);
+        Log::shouldReceive('info')->once();
+
         config(['mail.default' => 'log', 'services.otp.local_fallback' => true]);
 
         $response = $this->postJson('/api/otp/request', $this->payload());
@@ -240,14 +253,6 @@ class OtpFlowTest extends TestCase
         $this->assertDatabaseCount('otp_verifications', 1);
 
         // Kode hanya boleh ada di log, bukan di response.
-        $code = null;
-        Log::shouldHaveReceived('warning')->withArgs(function ($message, $context) use (&$code) {
-            $code = $context['code'] ?? null;
-
-            return str_contains((string) $message, 'OTP MODE TES LOKAL')
-                && is_string($code) && preg_match('/^\d{6}$/', $code) === 1;
-        });
-
         $this->assertNotNull($code);
         $this->assertStringNotContainsString((string) $code, $response->getContent());
     }
@@ -285,7 +290,84 @@ class OtpFlowTest extends TestCase
     {
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Kirim Kode Verifikasi (OTP) ke');
+            ->assertSee('Kirim Kode Verifikasi (OTP) ke')
+            ->assertSee('id="pwdStrengthMeter"', false)
+            ->assertSee('id="pwdStrengthText"', false)
+            ->assertSee('name="channel" value="email"', false)
+            ->assertDontSee('name="channel" value="wa"', false);
+    }
+
+    public function test_register_web_menampilkan_mode_demo_tanpa_email(): void
+    {
+        config([
+            'app.debug' => true,
+            'mail.mailers.smtp.host' => '',
+            'mail.mailers.smtp.username' => '',
+            'mail.mailers.smtp.password' => '',
+            'services.otp.local_fallback' => false,
+        ]);
+        OtpSetting::set('demo', '1');
+        OtpSetting::set('email_enabled', '0');
+        OtpSetting::set('local_fallback', '0');
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Kode OTP di Layar')
+            ->assertSee('id="pwdStrengthMeter"', false);
+
+        $this->post('/register', $this->payload())
+            ->assertRedirect('/register/otp');
+
+        $code = session('otp_demo_code');
+        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $code);
+
+        $this->get('/register/otp')
+            ->assertOk()
+            ->assertSee('MODE DEMO')
+            ->assertSee('kode OTP tampil di layar dan tidak dikirim ke email')
+            ->assertSee($code)
+            ->assertSee('name="code"', false);
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_halaman_register_mengikuti_channel_yang_diaktifkan_admin(): void
+    {
+        OtpSetting::set('email_enabled', '0');
+        OtpSetting::set('wa_enabled', '1');
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Belum diaktifkan admin')
+            ->assertSee('Verifikasi OTP email belum aktif.')
+            ->assertDontSee('name="channel" value="wa"', false);
+    }
+
+    public function test_halaman_verifikasi_tidak_menampilkan_pilihan_whatsapp(): void
+    {
+        OtpSetting::set('email_enabled', '0');
+        OtpSetting::set('wa_enabled', '1');
+        OtpVerification::create([
+            'name' => 'Bagas Akfareza',
+            'username' => 'bagasuji',
+            'email' => 'bagas@example.com',
+            'phone' => '6281234567890',
+            'password' => bcrypt('rahasia123'),
+            'channel' => 'wa',
+            'code_hash' => bcrypt('123456'),
+            'attempts' => 0,
+            'expires_at' => now()->addMinutes(10),
+            'last_sent_at' => now(),
+        ]);
+
+        $this->withSession([
+            'otp_email' => 'bagas@example.com',
+            'otp_channel' => 'wa',
+        ])->get('/register/otp')
+            ->assertOk()
+            ->assertSee('Tidak menerima kode? Kirim ulang ke')
+            ->assertSee('(belum diaktifkan admin)')
+            ->assertDontSee('name="channel" value="wa"', false);
     }
 
     public function test_halaman_pengaturan_otp_dapat_dibuka_admin(): void
@@ -296,7 +378,115 @@ class OtpFlowTest extends TestCase
             ->get('/panel/admin/otp')
             ->assertOk()
             ->assertSee('Pengaturan Pengiriman OTP')
+            ->assertSee('Aktifkan verifikasi lewat Email')
+            ->assertSee('Aktifkan verifikasi lewat WhatsApp')
+            ->assertSee('Aktifkan mode demo (kode OTP terlihat di layar verifikasi)')
             ->assertSee('Kirim Tes Sekarang');
+    }
+
+    public function test_admin_dapat_mengaktifkan_dan_mematikan_mode_demo(): void
+    {
+        config(['app.debug' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'username' => 'adminuji', 'is_active' => true]);
+
+        $this->actingAs($admin)->post('/panel/admin/otp/demo-mode', ['demo' => '1'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame('1', OtpSetting::get('demo'));
+        $this->assertTrue(OtpSetting::status()['demo']);
+
+        $this->actingAs($admin)->post('/panel/admin/otp/demo-mode', [])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame('0', OtpSetting::get('demo'));
+        $this->assertFalse(OtpSetting::status()['demo']);
+    }
+
+    public function test_mode_demo_menampilkan_kode_di_halaman_verifikasi_web(): void
+    {
+        config(['app.debug' => true]);
+        OtpSetting::set('demo', '1');
+        $this->post('/register', $this->payload())->assertRedirect('/register/otp');
+
+        $code = null;
+        Mail::assertSent(OtpMail::class, function (OtpMail $mail) use (&$code) {
+            $code = $mail->code;
+            return true;
+        });
+
+        $this->get('/register/otp')
+            ->assertOk()
+            ->assertSee('MODE DEMO')
+            ->assertSee($code)
+            ->assertSee('name="code"', false);
+
+        $this->post('/register/otp', ['code' => $code])->assertRedirect('/dashboard');
+        $this->assertAuthenticated();
+    }
+
+    public function test_mode_demo_api_mengembalikan_kode_yang_valid_untuk_layar_register(): void
+    {
+        config(['app.debug' => true]);
+        OtpSetting::set('demo', '1');
+
+        $response = $this->postJson('/api/otp/request', $this->payload())
+            ->assertCreated()
+            ->assertJsonStructure(['demo_code']);
+
+        $code = $response->json('demo_code');
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
+
+        $this->postJson('/api/otp/verify', [
+            'email' => 'bagas@example.com',
+            'code' => $code,
+        ])->assertCreated();
+    }
+
+    public function test_mode_demo_mengaktifkan_register_tanpa_smtp_dan_kode_tetap_bisa_diverifikasi(): void
+    {
+        config([
+            'app.debug' => true,
+            'mail.mailers.smtp.host' => '',
+            'mail.mailers.smtp.username' => '',
+            'mail.mailers.smtp.password' => '',
+            'services.otp.local_fallback' => false,
+        ]);
+        OtpSetting::set('demo', '1');
+        OtpSetting::set('email_enabled', '0');
+        OtpSetting::set('local_fallback', '0');
+
+        $this->getJson('/api/otp/config')
+            ->assertOk()
+            ->assertJson([
+                'email_enabled' => false,
+                'email_configured' => true,
+                'demo' => true,
+                'delivery' => 'demo',
+            ]);
+
+        $response = $this->postJson('/api/otp/request', $this->payload())
+            ->assertCreated()
+            ->assertJson(['sent' => true, 'via' => 'demo'])
+            ->assertJsonStructure(['demo_code']);
+
+        Mail::assertNothingSent();
+
+        $this->postJson('/api/otp/verify', [
+            'email' => 'bagas@example.com',
+            'code' => $response->json('demo_code'),
+        ])->assertCreated();
+    }
+
+    public function test_mode_demo_tidak_mengembalikan_kode_jika_app_debug_mati(): void
+    {
+        config(['app.debug' => false]);
+        OtpSetting::set('demo', '1');
+
+        $this->postJson('/api/otp/request', $this->payload())
+            ->assertCreated()
+            ->assertJsonMissingPath('demo_code');
     }
 
     public function test_admin_menyimpan_kredensial_dan_secret_lama_tetap_aman(): void

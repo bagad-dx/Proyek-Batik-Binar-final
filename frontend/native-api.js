@@ -246,8 +246,6 @@
       '<div class="otp-channels">' +
       '<label class="otp-channel"><input type="radio" name="otpChannel" value="email" checked>' +
       '<span class="otp-channel-card"><b>Email / Gmail</b><small id="otpChannelEmailHint">Memeriksa...</small></span></label>' +
-      '<label class="otp-channel"><input type="radio" name="otpChannel" value="wa">' +
-      '<span class="otp-channel-card"><b>WhatsApp</b><small id="otpChannelWaHint">Memeriksa...</small></span></label>' +
       '</div>';
     if (submitBtn) form.insertBefore(channelBox, submitBtn);
 
@@ -262,7 +260,7 @@
       '<p class="service-desc" id="otpInfo">Meminta kode...</p>' +
       '<div id="otpDemoBox" class="otp-demo-box" style="display:none;">' +
       '<span class="otp-demo-badge">MODE DEMO</span>' +
-      '<p class="service-desc" style="margin:6px 0 2px;">Kode OTP demo Anda &mdash; tidak perlu cek email/WA:</p>' +
+      '<p class="service-desc" style="margin:6px 0 2px;">Kode OTP demo Anda &mdash; tidak perlu cek email:</p>' +
       '<div class="otp-demo-code" id="otpDemoCode">------</div>' +
       '<p class="service-desc" style="margin-top:4px;">Kode sudah diisikan otomatis ke kolom di bawah. Ini hanya untuk demo, matikan sebelum go-live.</p>' +
       '</div>' +
@@ -284,32 +282,32 @@
 
     function setChannelAvailability(cfg) {
       const emailOk = !!cfg.email_configured;
-      const waOk = !!cfg.wa_configured;
       Object.assign(otpCfg, cfg || {});
 
       const emHint = document.getElementById('otpChannelEmailHint');
-      const waHint = document.getElementById('otpChannelWaHint');
       const local = !!cfg.local_fallback;
       const hintFor = (ok, live) => (!ok ? 'Belum diisi admin' : (cfg.demo ? 'Mode demo: kode OTP tampil di layar' : (local ? 'Mode tes lokal: kode di otp-log.log' : live)));
       if (emHint) emHint.textContent = hintFor(emailOk, 'Kode dikirim ke inbox email');
-      if (waHint) waHint.textContent = hintFor(waOk, 'Kode dikirim ke WhatsApp');
+      if (cfg.demo && !cfg.email_enabled) {
+        const title = channelBox.querySelector('.form-label');
+        const channelName = channelBox.querySelector('.otp-channel-card b');
+        if (title) title.textContent = 'Metode Verifikasi OTP';
+        if (channelName) channelName.textContent = 'Kode OTP di Layar';
+      }
 
-      [['email', emailOk], ['wa', waOk]].forEach(([key, ok]) => {
-        const input = radio(key);
-        if (!input) return;
-        input.disabled = !ok;
-        const card = input.closest('.otp-channel');
-        if (card) card.style.opacity = ok ? '1' : '.45';
-      });
+      const emailRadio = radio('email');
+      if (emailRadio) {
+        emailRadio.disabled = !emailOk;
+        const card = emailRadio.closest('.otp-channel');
+        if (card) card.style.opacity = emailOk ? '1' : '.45';
+        if (emailOk) emailRadio.checked = true;
+      }
 
-      if (emailOk) radio('email').checked = true;
-      else if (waOk) radio('wa').checked = true;
-
-      if (!emailOk && !waOk) {
+      if (!emailOk) {
         const warn = document.createElement('p');
         warn.className = 'service-desc';
         warn.style.cssText = 'color:#991B1B;font-weight:600;margin-top:8px;';
-        warn.textContent = 'Verifikasi OTP belum aktif. Hubungi admin untuk mengisi pengaturan Email/WhatsApp.';
+        warn.textContent = 'Verifikasi OTP email belum aktif. Hubungi admin untuk mengisi pengaturan email.';
         channelBox.appendChild(warn);
         if (submitBtn) submitBtn.disabled = true;
       }
@@ -318,9 +316,7 @@
     // Tandai konfigurasi channel yang aktif (email/wa) dari backend.
     api('/otp/config').then(setChannelAvailability).catch(() => {
       const emHint = document.getElementById('otpChannelEmailHint');
-      const waHint = document.getElementById('otpChannelWaHint');
       if (emHint) emHint.textContent = 'Gagal memeriksa status';
-      if (waHint) waHint.textContent = 'Gagal memeriksa status';
     });
 
     const pending = { email: '', channel: 'email', seconds: 600, timerId: null, resendId: null, resendWait: 0 };
@@ -353,7 +349,7 @@
       input.value = '';
       const demoBox = document.getElementById('otpDemoBox');
       if (demoCode) {
-        document.getElementById('otpInfo').textContent = 'Mode demo aktif: kode OTP tampil di kotak di bawah, tidak perlu cek email/WA.';
+        document.getElementById('otpInfo').textContent = 'Mode demo aktif: kode OTP tampil di kotak di bawah, tidak perlu cek email.';
         document.getElementById('otpDemoCode').textContent = demoCode;
         if (demoBox) demoBox.style.display = '';
         input.value = demoCode;

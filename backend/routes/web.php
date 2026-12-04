@@ -91,6 +91,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('panel/admin')->nam
     Route::put('otp', [\App\Http\Controllers\Admin\OtpSettingController::class, 'update'])->name('otp.update');
     Route::post('otp/test', [\App\Http\Controllers\Admin\OtpSettingController::class, 'test'])->name('otp.test');
     Route::post('otp/local-mode', [\App\Http\Controllers\Admin\OtpSettingController::class, 'toggleLocalMode'])->name('otp.local');
+    Route::post('otp/demo-mode', [\App\Http\Controllers\Admin\OtpSettingController::class, 'toggleDemoMode'])->name('otp.demo');
     Route::get('chats', [\App\Http\Controllers\Admin\ChatController::class, 'index'])->name('chats.index');
     Route::get('chats/{chat}', [\App\Http\Controllers\Admin\ChatController::class, 'show'])->name('chats.show');
     Route::post('chats/{chat}/reply', [\App\Http\Controllers\Admin\ChatController::class, 'reply'])->name('chats.reply');

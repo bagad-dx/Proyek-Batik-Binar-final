@@ -100,6 +100,20 @@ class OtpSetting extends Model
         return self::get('wa_enabled') === '1';
     }
 
+    public static function demoEnabled(): bool
+    {
+        return (bool) config('app.debug', false) && self::demoConfigured();
+    }
+
+    public static function demoConfigured(): bool
+    {
+        $values = self::rawValues();
+
+        return array_key_exists('demo', $values)
+            ? $values['demo'] === '1'
+            : (bool) config('services.otp.demo', false);
+    }
+
     /**
      * Email siap kirim? Dianggap siap bila kredensial SMTP di panel
      * lengkap, ATAU .env sudah memakai transport non-log yang lengkap.
@@ -133,9 +147,22 @@ class OtpSetting extends Model
 
     public static function channelAvailable(string $channel): bool
     {
+        if ($channel === 'email' && self::demoEnabled()) {
+            return true;
+        }
+
+        return self::deliveryChannelAvailable($channel);
+    }
+
+    /** Channel bisa mengirim nyata atau memakai Mode Tes Lokal. */
+    public static function deliveryChannelAvailable(string $channel): bool
+    {
         $enabled = $channel === 'wa' ? self::waEnabled() : self::emailEnabled();
 
-        return $enabled && (self::ready($channel) || self::localFallback());
+        return $enabled && (
+            self::ready($channel)
+            || self::localFallback()
+        );
     }
 
     /** Kredensial pengiriman asli sudah lengkap? */
@@ -148,7 +175,8 @@ class OtpSetting extends Model
      * MODE TES LOKAL (khusus pengembangan).
      * Bila aktif dan kredensial belum ada, OTP hanya ditulis ke
      * storage/logs/otp-log.log supaya alur daftar bisa diuji tanpa
-     * Gmail App Password / token Fonnte. Kode TIDAK tampil di layar.
+     * Gmail App Password / token Fonnte. Tampilan kode dikendalikan
+     * terpisah oleh mode demo.
      */
     public static function localFallback(): bool
     {
@@ -210,7 +238,8 @@ class OtpSetting extends Model
             'wa_ready' => self::waReady(),
             'email_configured' => self::channelAvailable('email'),
             'wa_configured' => self::channelAvailable('wa'),
-            'demo' => (bool) config('services.otp.demo', false),
+            'demo' => self::demoEnabled(),
+            'demo_configured' => self::demoConfigured(),
             'local_fallback' => self::localFallback(),
             'mail_host' => (string) config('mail.mailers.smtp.host'),
             'mail_port' => (int) config('mail.mailers.smtp.port'),

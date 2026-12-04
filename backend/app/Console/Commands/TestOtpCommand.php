@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\OtpSetting;
 use App\Services\OtpService;
 use Illuminate\Console\Command;
 
@@ -25,7 +26,7 @@ class TestOtpCommand extends Command
             return self::FAILURE;
         }
 
-        if (! OtpService::channelAvailable($channel)) {
+        if (! OtpSetting::deliveryChannelAvailable($channel)) {
             $this->error($channel === 'wa'
                 ? 'WhatsApp belum siap: isi token Fonnte di Panel Admin > OTP atau .env FONNTE_TOKEN.'
                 : 'Email belum siap: isi username + App Password di Panel Admin > OTP atau MAIL_* di .env.');

@@ -20,7 +20,9 @@ class AuthController extends Controller
     {
         return view('auth.register', [
             'emailReady' => OtpService::channelAvailable('email'),
-            'waReady' => OtpService::channelAvailable('wa'),
+            'emailEnabled' => OtpSetting::emailEnabled(),
+            'emailDeliveryReady' => OtpSetting::emailEnabled() && OtpSetting::emailReady(),
+            'demoMode' => OtpSetting::demoEnabled(),
             'localFallback' => OtpSetting::localFallback(),
         ]);
     }
@@ -82,17 +84,16 @@ class AuthController extends Controller
                 }
             }],
             'password' => ['required', 'confirmed', Password::min(6)],
-            'channel' => 'nullable|in:email,wa',
+            'channel' => 'nullable|in:email',
         ]);
 
-        // Langkah 1: simpan calon akun + kirim kode OTP 6 digit ke
-        // Email/Gmail atau WhatsApp. Akun BARU dibuat setelah kode benar.
+        // Pendaftaran web mengirim OTP ke Email. Akun baru dibuat setelah kode benar.
         $channel = $data['channel'] ?? 'email';
         $email = strtolower(trim($data['email']));
         $phone = OtpService::normalizePhone($data['phone']);
 
         if (! OtpService::channelAvailable($channel)) {
-            return back()->withInput()->with('error', 'Verifikasi lewat ' . ($channel === 'wa' ? 'WhatsApp' : 'Email') . ' belum aktif. Pilih channel lain atau hubungi admin.');
+            return back()->withInput()->with('error', 'Verifikasi OTP email belum aktif. Hubungi admin untuk mengisi pengaturan email.');
         }
 
         $existing = OtpVerification::where('email', $email)->first();
@@ -120,7 +121,7 @@ class AuthController extends Controller
             ]
         );
 
-        $result = OtpService::send($channel, $data['name'], $email, $phone, $code);
+        $result = OtpService::sendForRegistration($channel, $data['name'], $email, $phone, $code);
 
         if (! $result['sent']) {
             $pending->delete();
@@ -133,15 +134,16 @@ class AuthController extends Controller
         session([
             'otp_email' => $email,
             'otp_channel' => $channel,
+            'otp_demo_code' => OtpSetting::demoEnabled() ? $code : null,
         ]);
 
-        $dest = $channel === 'wa'
-            ? 'WhatsApp ' . OtpService::maskPhone($phone)
-            : 'email ' . OtpService::maskEmail($email);
+        $dest = 'email ' . OtpService::maskEmail($email);
 
-        $msg = ! empty($result['local'])
-            ? 'MODE TES LOKAL aktif: kode OTP ditulis ke storage/logs/otp-log.log (tidak dikirim ke email/WhatsApp).'
-            : "Kode OTP dikirim ke {$dest}. Masukkan 6 digit kode.";
+        $msg = ! empty($result['demo'])
+            ? 'Mode demo aktif: kode OTP tampil di layar verifikasi.'
+            : (! empty($result['local'])
+                ? 'MODE TES LOKAL aktif: kode OTP ditulis ke storage/logs/otp-log.log (tidak dikirim ke email/WhatsApp).'
+                : "Kode OTP dikirim ke {$dest}. Masukkan 6 digit kode.");
 
         return redirect()->route('register.otp')->with('success', $msg);
     }
@@ -154,12 +156,24 @@ class AuthController extends Controller
         }
 
         $pending = OtpVerification::where('email', session('otp_email'))->first();
+        if (! $pending) {
+            session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
+
+            return redirect()->route('register')->with('error', 'Tidak ada pendaftaran menunggu. Isi form lagi.');
+        }
+
         $channel = session('otp_channel', $pending->channel ?? 'email');
+        $demoEnabled = OtpSetting::demoEnabled();
+        if (! $demoEnabled) {
+            session()->forget('otp_demo_code');
+        }
 
         return view('auth.verify-otp', [
             'emailReady' => OtpService::channelAvailable('email'),
-            'waReady' => OtpService::channelAvailable('wa'),
+            'emailEnabled' => OtpSetting::emailEnabled(),
+            'emailDeliveryReady' => OtpSetting::emailEnabled() && OtpSetting::emailReady(),
             'localFallback' => OtpSetting::localFallback(),
+            'demoCode' => $demoEnabled ? session('otp_demo_code') : null,
             'channel' => $channel,
             'destMasked' => $channel === 'wa'
                 ? OtpService::maskPhone((string) ($pending->phone ?? ''))
@@ -184,19 +198,22 @@ class AuthController extends Controller
         return DB::transaction(function () use ($email, $request) {
             $pending = OtpVerification::where('email', $email)->lockForUpdate()->first();
             if (! $pending) {
+                session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
                 return redirect()->route('register')->with('error', 'Tidak ada pendaftaran menunggu. Isi form lagi.');
             }
             if ($pending->isExpired()) {
                 $pending->delete();
+                session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
                 return redirect()->route('register')->with('error', 'Kode kedaluwarsa. Isi form pendaftaran lagi.');
             }
             if ($pending->isLocked()) {
                 $pending->delete();
+                session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
                 return redirect()->route('register')->with('error', 'Terlalu banyak salah (5x). Isi form pendaftaran lagi.');
             }
             if (User::where('email', $pending->email)->exists()) {
                 $pending->delete();
-                session()->forget('otp_email');
+                session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
                 return redirect()->route('login')->with('success', 'Email ini sudah terdaftar. Silakan masuk.');
             }
             if (! Hash::check($request->code, $pending->code_hash)) {
@@ -215,7 +232,7 @@ class AuthController extends Controller
                 'email_verified_at' => now(), // OTP membuktikan email benar
             ]);
             $pending->delete();
-            session()->forget(['otp_email', 'otp_channel']);
+            session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
 
             Auth::login($user);
 
@@ -234,6 +251,8 @@ class AuthController extends Controller
         }
         $pending = OtpVerification::where('email', $email)->first();
         if (! $pending) {
+            session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
+
             return redirect()->route('register')->with('error', 'Tidak ada pendaftaran menunggu. Isi form lagi.');
         }
 
@@ -244,14 +263,14 @@ class AuthController extends Controller
             }
         }
 
-        $channel = $request->validate(['channel' => 'nullable|in:email,wa'])['channel'] ?? $pending->channel;
+        $channel = $request->validate(['channel' => 'nullable|in:email'])['channel'] ?? 'email';
 
         if (! OtpService::channelAvailable($channel)) {
-            return back()->with('error', 'Verifikasi lewat ' . ($channel === 'wa' ? 'WhatsApp' : 'Email') . ' belum aktif.');
+            return back()->with('error', 'Verifikasi OTP email belum aktif.');
         }
 
         $code = OtpService::generateCode();
-        $result = OtpService::send($channel, $pending->name, $pending->email, $pending->phone, $code);
+        $result = OtpService::sendForRegistration($channel, $pending->name, $pending->email, $pending->phone, $code);
 
         if (! $result['sent']) {
             return back()->with('error', $result['error'] ?: 'Kode OTP gagal dikirim ulang. Coba lagi.');
@@ -266,10 +285,17 @@ class AuthController extends Controller
         ]);
 
         session(['otp_channel' => $channel]);
+        if (OtpSetting::demoEnabled()) {
+            session(['otp_demo_code' => $code]);
+        } else {
+            session()->forget('otp_demo_code');
+        }
 
-        return back()->with('success', ! empty($result['local'])
-            ? 'MODE TES LOKAL: kode OTP baru ditulis ke storage/logs/otp-log.log.'
-            : 'Kode OTP baru dikirim. Masukkan 6 digit kode.');
+        return back()->with('success', ! empty($result['demo'])
+            ? 'Mode demo aktif: kode OTP baru tampil di layar verifikasi.'
+            : (! empty($result['local'])
+                ? 'MODE TES LOKAL: kode OTP baru ditulis ke storage/logs/otp-log.log.'
+                : 'Kode OTP baru dikirim. Masukkan 6 digit kode.'));
     }
 
     public function logout(Request $request)

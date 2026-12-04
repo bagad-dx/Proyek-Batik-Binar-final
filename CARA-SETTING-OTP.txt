@@ -1,14 +1,14 @@
-FITUR OTP PENDAFTARAN AKUN - BATIK BINAR (MODE NYATA)
+FITUR OTP PENDAFTARAN AKUN - BATIK BINAR
 =====================================================
 Setiap user yang mendaftar WAJIB memverifikasi kode OTP 6 digit yang
-BENAR-BENAR DIKIRIM ke Email (SMTP/Gmail) atau WhatsApp (Fonnte).
-Kode berlaku 10 menit, maksimal 5x salah, sekali pakai.
-Akun baru dibuat di tabel `pengguna` hanya setelah kode benar.
+Biasanya OTP dikirim ke Email (SMTP/Gmail). Kode berlaku 10 menit,
+maksimal 5x salah, sekali pakai. Akun dibuat hanya setelah kode benar.
 
-Tidak ada lagi mode demo: bila pengiriman gagal, pendaftaran DITOLAK
-dengan pesan error yang jelas. Kode OTP tidak pernah ditampilkan di layar.
-Kode juga tidak ditulis ke log, KECUALI admin mengaktifkan "Mode Tes Lokal"
-(bagian 2C) untuk pengembangan tanpa kredensial.
+Untuk pengembangan, admin dapat mengaktifkan mode demo di panel OTP.
+Saat `APP_DEBUG=true`, kode tampil di halaman verifikasi; bila email belum
+dikonfigurasi, kode demo tetap bisa dibuat tanpa mengirim email. Jika email
+sudah siap, pengiriman email tetap berjalan. Mode Demo tidak menonaktifkan
+verifikasi OTP.
 
 
 ===========================================================
@@ -88,8 +88,8 @@ Catatan Fonnte:
 
 --- 2C. MODE TES LOKAL (TANPA KREDENSIAL / UNTUK PENGEMBANGAN) ---
 Dipakai kalau ingin mencoba alur daftar padahal App Password Gmail / token
-Fonnte belum ada. Kode TIDAK dikirim ke mana pun dan TIDAK tampil di layar;
-hanya ditulis ke file log.
+Fonnte belum ada. Kode TIDAK dikirim ke mana pun dan ditulis ke file log.
+Jika Mode Demo juga aktif dan `APP_DEBUG=true`, kode juga tampil di layar.
 
 1. Buka panel OTP, bagian "Mode Tes Lokal", centang
    "Aktifkan mode tes lokal (OTP hanya ke file log)" lalu "Simpan Mode Tes".
@@ -102,6 +102,17 @@ hanya ditulis ke file log.
 Status channel di halaman daftar akan berubah menjadi "Mode tes lokal"
 (amber) selama mode ini aktif. Di API, /api/otp/config melaporkan
 `local_fallback: true` dan `delivery: "log"`.
+
+--- 2D. MODE DEMO (TAMPILKAN KODE DI LAYAR) ---
+Untuk menguji pendaftaran tanpa SMTP, aktifkan `APP_DEBUG=true`, lalu di
+panel OTP centang "Aktifkan mode demo (kode OTP terlihat di layar
+verifikasi)" dan simpan. Tombol Daftar tetap aktif meski opsi verifikasi
+Email dimatikan. Kode tampil pada halaman verifikasi dan tetap harus
+dimasukkan untuk membuat akun. Jika Email aktif dan SMTP telah dikonfigurasi,
+email tetap dikirim.
+
+Matikan mode demo dan `APP_DEBUG` sebelum aplikasi digunakan publik karena
+kode OTP asli akan terlihat oleh pendaftar.
 
 
 ===========================================================
@@ -122,7 +133,8 @@ Kalau tidak ingin lewat panel, isi .env lalu jalankan
   FONNTE_TOKEN=token-dari-fonnte
 
 Nilai dari panel admin (database) MENIMPA nilai .env bila diisi.
-Biarkan `OTP_DEMO=false` agar kode tidak pernah tampil di layar.
+Matikan mode demo di panel dan biarkan `OTP_DEMO=false` agar kode tidak
+pernah tampil di layar.
 
 
 ===========================================================
@@ -141,8 +153,8 @@ Perintah ini mengirim pesan uji nyata dan menampilkan penyebab bila gagal.
 ===========================================================
 1. Halaman native  : frontend/register.html & backend/public/register.html
                      (http://127.0.0.1:8000/register.html)
-   Isi form -> pilih Email/WA -> Daftar -> kode dikirim nyata -> masukkan
-   6 digit (auto-submit) -> akun aktif + langsung login.
+   Isi form -> Daftar -> masukkan OTP yang dikirim ke email. Saat Mode Demo
+   aktif di lingkungan debug, kode juga/atau tampil di layar.
 
 2. Form web Blade  : http://127.0.0.1:8000/register
                      -> /register/otp -> masukkan kode -> login otomatis.
@@ -155,7 +167,7 @@ Perintah ini mengirim pesan uji nyata dan menampilkan penyebab bila gagal.
    Contoh pemanggilan: frontend-api-example.js (apiRegister/apiVerifyOtp).
 
 4. Kode status API:
-   201 = kode terkirim / akun dibuat
+   201 = OTP terkirim atau kode demo dibuat / akun dibuat
    422 = validasi salah / channel belum aktif / kode salah
    429 = cooldown kirim ulang / terlalu banyak salah
    410 = kode kedaluwarsa
@@ -170,8 +182,9 @@ Perintah ini mengirim pesan uji nyata dan menampilkan penyebab bila gagal.
 - Maks 5x salah, lalu harus minta kode baru.
 - Cooldown 30 detik di server (bukan hanya tombol frontend).
 - Rate limit route: 5x/menit minta & kirim ulang, 10x/menit verifikasi.
-- Kode tidak pernah dikembalikan ke browser / ditulis ke log.
-  Pengecualian: Mode Tes Lokal (2C) yang harus diaktifkan admin secara sadar.
+- Kode tidak pernah dikembalikan ke browser / ditulis ke log secara default.
+  Pengecualian: Mode Tes Lokal menulis ke log; Mode Demo saat `APP_DEBUG=true`
+  menampilkan kode pada halaman verifikasi.
 - Saat berhasil, `pengguna.email_verified_at` diisi (bukti email terverifikasi).
 - Akun hanya dibuat setelah kode benar; data calon akun disimpan sementara
   di `otp_verifications` (password sudah di-hash).
@@ -182,7 +195,7 @@ Perintah ini mengirim pesan uji nyata dan menampilkan penyebab bila gagal.
 ===========================================================
 | Gejala | Penyebab & solusi |
 |---|---|
-| "Email belum siap" / channel Email abu-abu | Username/App Password belum diisi. Isi di panel OTP lalu simpan, atau aktifkan Mode Tes Lokal (2C). |
+| "Email belum siap" / channel Email abu-abu | Username/App Password belum diisi. Isi di panel OTP, atau untuk pengembangan aktifkan Mode Demo (2D) dengan `APP_DEBUG=true` atau Mode Tes Lokal (2C). |
 | "Email pengirim menolak login" | App Password salah atau Verifikasi 2 Langkah belum aktif. Buat App Password baru. |
 | "Tidak dapat terhubung ke server email" | Host/port salah atau internet server mati. Coba 587+TLS atau 465+SSL. |
 | "Koneksi SMTP gagal dienkripsi" | Port/enkripsi tidak cocok. 587->TLS, 465->SSL. |

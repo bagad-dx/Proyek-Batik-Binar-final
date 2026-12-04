@@ -23,7 +23,8 @@ class OtpController extends Controller
      * Bila pengiriman gagal, pendaftaran DITOLAK dengan pesan jelas.
      * MODE DEMO (pengaturan_otp.demo = 1): kode OTP asli juga
      * dikembalikan di respons sebagai `demo_code` agar tampil di
-     * halaman register; verifikasi tetap lewat /otp/verify.
+     * halaman register; jika SMTP belum diatur, kode dibuat tanpa email.
+     * Verifikasi tetap lewat /otp/verify.
      */
     public function request(Request $request): JsonResponse
     {
@@ -74,7 +75,7 @@ class OtpController extends Controller
             ]
         );
 
-        $result = OtpService::send($channel, $data['name'], $email, $phone, $code);
+        $result = OtpService::sendForRegistration($channel, $data['name'], $email, $phone, $code);
 
         if (! $result['sent']) {
             // Jangan tinggalkan calon akun tanpa kode yang bisa dipakai.
@@ -124,7 +125,7 @@ class OtpController extends Controller
         }
 
         $code = OtpService::generateCode();
-        $result = OtpService::send($channel, $pending->name, $pending->email, $pending->phone, $code);
+        $result = OtpService::sendForRegistration($channel, $pending->name, $pending->email, $pending->phone, $code);
 
         if (! $result['sent']) {
             // Kode lama tetap berlaku; jangan ubah baris pending.
@@ -221,7 +222,10 @@ class OtpController extends Controller
             'email_enabled' => $status['email_enabled'],
             'demo' => $status['demo'],
             'local_fallback' => $status['local_fallback'],
-            'delivery' => $status['local_fallback'] ? 'log' : 'live',
+            'delivery' => $status['demo'] && (
+                ! $status['email_enabled']
+                || (! $status['email_ready'] && ! $status['local_fallback'])
+            ) ? 'demo' : ($status['local_fallback'] ? 'log' : 'live'),
             'ttl_minutes' => OtpVerification::TTL_MINUTES,
             'max_attempts' => OtpVerification::MAX_ATTEMPTS,
             'resend_seconds' => OtpService::RESEND_SECONDS,
@@ -270,11 +274,14 @@ class OtpController extends Controller
             : 'email ' . OtpService::maskEmail($email);
 
         $local = ! empty($result['local']);
+        $demo = ! empty($result['demo']);
 
         $payload = [
-            'message' => $local
-                ? 'MODE TES LOKAL aktif: kode OTP ditulis ke storage/logs/otp-log.log, tidak dikirim ke email/WhatsApp.'
-                : "Kode OTP dikirim ke {$dest}. Berlaku " . OtpVerification::TTL_MINUTES . ' menit.',
+            'message' => $demo
+                ? 'Mode demo aktif: kode OTP tampil di layar verifikasi.'
+                : ($local
+                    ? 'MODE TES LOKAL aktif: kode OTP ditulis ke storage/logs/otp-log.log, tidak dikirim ke email/WhatsApp.'
+                    : "Kode OTP dikirim ke {$dest}. Berlaku " . OtpVerification::TTL_MINUTES . ' menit.'),
             'email' => $email,
             'channel' => $channel,
             'via' => $result['via'],
@@ -284,11 +291,9 @@ class OtpController extends Controller
             'resend_in' => OtpService::RESEND_SECONDS,
         ];
 
-        // MODE DEMO: kembalikan kode OTP ASLI di respons agar bisa tampil
-        // di halaman register. Hanya aktif bila mode demo menyala
-        // (pengaturan_otp.demo = 1 atau OTP_DEMO=true). Verifikasi tetap
-        // membandingkan hash di database, jadi ini bukan bypass.
-        if ($code !== null && (config('services.otp.demo') || OtpSetting::get('demo') === '1')) {
+        // MODE DEMO: tampilkan kode OTP asli hanya bila admin mengaktifkannya
+        // dan APP_DEBUG=true. Verifikasi tetap membandingkan hash di database.
+        if ($code !== null && OtpSetting::demoEnabled()) {
             $payload['demo_code'] = $code;
         }
 

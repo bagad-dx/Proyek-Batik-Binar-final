@@ -95,6 +95,20 @@ class OtpSettingController extends Controller
             : 'Mode tes lokal DIMATIKAN. OTP kembali wajib dikirim lewat Email/Fonnte.');
     }
 
+    public function toggleDemoMode(Request $request)
+    {
+        $on = $request->boolean('demo');
+
+        OtpSetting::set('demo', $on ? '1' : '0');
+        OtpSetting::applyToConfig();
+
+        return back()->with('success', $on
+            ? (config('app.debug')
+                ? 'MODE DEMO AKTIF. Kode OTP akan ditampilkan kepada pengguna di layar verifikasi. Matikan sebelum aplikasi dipakai orang lain.'
+                : 'Pengaturan MODE DEMO disimpan, tetapi kode hanya ditampilkan saat APP_DEBUG=true.')
+            : 'MODE DEMO DIMATIKAN. Kode OTP tidak akan ditampilkan di layar verifikasi.');
+    }
+
     /** Kirim pesan uji nyata (email / WhatsApp) untuk memastikan kredensial benar. */
     public function test(Request $request)
     {

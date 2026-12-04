@@ -104,6 +104,41 @@ class OtpService
             : self::sendEmail($email, $code, $name);
     }
 
+    /**
+     * Kirim OTP pendaftaran; mode demo dapat menggantikan pengiriman email
+     * yang belum dikonfigurasi agar alur verifikasi tetap bisa diuji.
+     *
+     * @return array{sent: bool, via: string, error: ?string, code: ?string, local?: bool, demo?: bool}
+     */
+    public static function sendForRegistration(string $channel, string $name, string $email, string $phone, string $code): array
+    {
+        if (! OtpSetting::demoEnabled()) {
+            return self::send($channel, $name, $email, $phone, $code);
+        }
+
+        $enabled = $channel === 'wa' ? OtpSetting::waEnabled() : OtpSetting::emailEnabled();
+
+        if ($enabled && OtpSetting::ready($channel)) {
+            $result = self::send($channel, $name, $email, $phone, $code);
+            if ($result['sent']) {
+                $result['demo'] = true;
+            }
+
+            return $result;
+        }
+
+        if ($enabled && OtpSetting::localFallback()) {
+            $destination = $channel === 'wa' ? self::normalizePhone($phone) : $email;
+
+            return array_merge(
+                self::localDelivery($channel, $destination, $code, false),
+                ['demo' => true]
+            );
+        }
+
+        return ['sent' => true, 'via' => 'demo', 'error' => null, 'code' => null, 'demo' => true];
+    }
+
     /** Kirim pesan uji dari panel admin (tidak menyimpan apa pun ke DB). */
     public static function sendTest(string $channel, string $destination, string $name = 'Admin'): array
     {

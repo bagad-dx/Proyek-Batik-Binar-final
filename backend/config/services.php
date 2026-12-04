@@ -55,13 +55,12 @@ return [
         'token' => env('FONNTE_TOKEN'),
     ],
     'otp' => [
-        // true = kode ditampilkan di layar bila pengiriman gagal.
-        // Bawaan: NONAKTIF (production-safe). Bila diaktifkan pun kode hanya
-        // ditampilkan saat APP_DEBUG=true.
+        // Demo can expose the real OTP after sending. It is also controllable
+        // from the admin panel and only takes effect when APP_DEBUG=true.
         'demo' => (bool) env('OTP_DEMO', false),
         // true = MODE TES LOKAL: bila kredensial belum ada, kode OTP hanya
-        // ditulis ke storage/logs/otp-log.log (tidak dikirim & tidak tampil
-        // di layar). Aktifkan dari Panel Admin > OTP, jangan di produksi.
+        // ditulis ke storage/logs/otp-log.log (tidak dikirim). Tampilan di
+        // layar dikendalikan terpisah oleh mode demo. Jangan aktifkan di produksi.
         'local_fallback' => (bool) env('OTP_LOCAL_FALLBACK', false),
     ],
 

@@ -9,26 +9,49 @@
     </div>
     <div class="auth-header"><h2>Buat Akun Baru</h2><p>Daftarkan diri Anda untuk menjadi bagian pelestarian wastra</p></div>
     <form method="POST" action="{{ route('register') }}" novalidate>@csrf
+      @php($screenDemo = ($demoMode ?? false) && ! ($emailDeliveryReady ?? false))
       <div class="form-group"><label for="name" class="form-label">Nama Lengkap</label><div class="input-wrapper"><input type="text" id="name" name="name" value="{{ old('name') }}" class="form-control" placeholder="Contoh: Raden Ayu Binar" required autocomplete="name"></div></div>
       <div class="form-group"><label for="username" class="form-label">Username</label><div class="input-wrapper"><input type="text" id="username" name="username" value="{{ old('username') }}" class="form-control" placeholder="Contoh: bagad" required autocomplete="username"></div></div>
       <div class="form-group"><label for="email" class="form-label">Alamat Email</label><div class="input-wrapper"><input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="nama@email.com" required autocomplete="email"></div></div>
       <div class="form-group"><label for="phone" class="form-label">Nomor Telepon (WhatsApp)</label><div class="input-wrapper"><input type="tel" id="phone" name="phone" value="{{ old('phone') }}" class="form-control" placeholder="081234567890" required autocomplete="tel"></div></div>
-      <div class="form-group"><label for="regPassword" class="form-label">Kata Sandi</label><div class="input-wrapper"><input type="password" id="regPassword" name="password" class="form-control" placeholder="Buat kata sandi aman (min. 6 karakter)" required autocomplete="new-password"><button type="button" class="password-toggle-btn" data-target="regPassword" aria-label="Tampilkan kata sandi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div></div>
+      <div class="form-group">
+        <label for="regPassword" class="form-label">Kata Sandi</label>
+        <div class="input-wrapper">
+          <input type="password" id="regPassword" name="password" class="form-control" placeholder="Buat kata sandi aman (min. 6 karakter)" required autocomplete="new-password">
+          <button type="button" class="password-toggle-btn" data-target="regPassword" aria-label="Tampilkan kata sandi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+        <div class="password-strength-container" id="pwdStrengthMeter">
+          <div class="strength-bars">
+            <div class="strength-bar"></div>
+            <div class="strength-bar"></div>
+            <div class="strength-bar"></div>
+            <div class="strength-bar"></div>
+          </div>
+          <p class="strength-text" id="pwdStrengthText">Kekuatan kata sandi: Lemah</p>
+        </div>
+      </div>
       <div class="form-group"><label for="password_confirmation" class="form-label">Konfirmasi Kata Sandi</label><div class="input-wrapper"><input type="password" id="password_confirmation" name="password_confirmation" class="form-control" placeholder="Ulangi kata sandi Anda" required autocomplete="new-password"></div></div>
-      <div class="form-group"><label class="form-label">Kirim Kode Verifikasi (OTP) ke</label>
+      <div class="form-group"><label class="form-label">{{ $screenDemo ? 'Metode Verifikasi OTP' : 'Kirim Kode Verifikasi (OTP) ke' }}</label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <label style="flex:1;min-width:150px;cursor:{{ $emailReady ? 'pointer' : 'not-allowed' }};opacity:{{ $emailReady ? '1' : '.5' }};">
-            <input type="radio" name="channel" value="email" {{ $emailReady ? 'checked' : '' }} {{ $emailReady ? '' : 'disabled' }} required>
-            <b>Email / Gmail</b><br><small style="color:#888;">{{ $emailReady ? 'Kode dikirim ke inbox' : 'Belum diisi admin' }}</small>
+            <input type="radio" name="channel" value="email" checked {{ $emailReady ? '' : 'disabled' }} required>
+            <b>{{ $screenDemo ? 'Kode OTP di Layar' : 'Email / Gmail' }}</b><br>
+            <small style="color:#888;">
+              {{ $screenDemo ? 'Kode tampil di halaman verifikasi' : ($emailReady ? ($demoMode ? 'Dikirim ke email dan ditampilkan di layar' : 'Kode dikirim ke inbox') : 'Belum diaktifkan admin') }}
+            </small>
           </label>
         </div>
         @if(! $emailReady)
-          <p class="form-error" style="display:block;margin-top:6px;">Verifikasi OTP belum aktif. Hubungi admin untuk mengisi pengaturan pengiriman OTP.</p>
+          <p class="form-error" style="display:block;margin-top:6px;">Verifikasi OTP email belum aktif. Hubungi admin untuk mengisi pengaturan email.</p>
+        @elseif($screenDemo)
+          <p class="service-desc" style="margin-top:6px;">Mode demo aktif: kode OTP tampil pada halaman verifikasi dan tetap harus dimasukkan untuk membuat akun. Email tidak dikirim.</p>
         @else
           <p class="service-desc" style="margin-top:6px;">Kode 6 digit dikirim ke email Anda, berlaku 10 menit, maks 5x salah.</p>
         @endif
-        @if($localFallback ?? false)
-          <p class="service-desc" style="margin-top:6px;color:#92400E;font-weight:600;">Mode tes lokal aktif: kode OTP hanya ditulis ke storage/logs/otp-log.log, tidak dikirim ke email.</p>
+        @if(($localFallback ?? false) && ($emailEnabled ?? false))
+          <p class="service-desc" style="margin-top:6px;color:#92400E;font-weight:600;">Mode tes lokal aktif: kode OTP ditulis ke storage/logs/otp-log.log dan tidak dikirim melalui email.</p>
         @endif
       </div>
       <button type="submit" class="btn-pill btn-pill-royal auth-submit-btn" @if(! $emailReady) disabled @endif><span>Daftar Sekarang</span><div class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></button>
