@@ -77,7 +77,7 @@
       <button type="submit" class="btn-pill btn-pill-royal"><span>Simpan Mode Tes</span></button>
     </div>
   </form>
-  <details style="margin-top:6px;font-size:.86rem;">
+  {{-- <details style="margin-top:6px;font-size:.86rem;">
     <summary style="cursor:pointer;font-weight:800;color:var(--color-primary);">Cara melihat kode OTP di log</summary>
     <ol style="margin:10px 0 0 18px;line-height:1.7;">
       <li>Daftar seperti biasa di halaman <code>/register</code>.</li>
@@ -85,7 +85,7 @@
       <li>Cari baris <code>[OTP MODE TES LOKAL]</code>; kode 6 digit ada di kolom <code>code</code>.</li>
       <li>Masukkan kode itu di halaman verifikasi OTP.</li>
     </ol>
-  </details>
+  </details> --}}
 </div>
 
 <div class="backend-card" style="margin-bottom:18px;">
@@ -118,7 +118,7 @@
       <button type="submit" class="btn-pill btn-pill-blue"><span>Simpan Pengaturan Email</span></button>
     </div>
   </form>
-  <details style="margin-top:6px;font-size:.86rem;">
+  {{-- <details style="margin-top:6px;font-size:.86rem;">
     <summary style="cursor:pointer;font-weight:800;color:var(--color-primary);">Cara membuat App Password Gmail (16 huruf)</summary>
     <ol style="margin:10px 0 0 18px;line-height:1.7;">
       <li>Buka <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">myaccount.google.com/security</a> &rarr; aktifkan <b>Verifikasi 2 Langkah</b>.</li>
@@ -126,7 +126,7 @@
       <li>Salin 16 huruf yang muncul (boleh dengan spasi), tempel di kolom App Password, lalu Simpan.</li>
       <li>Password Gmail biasa <b>tidak bisa</b> dipakai untuk SMTP.</li>
     </ol>
-  </details>
+  </details> --}}
 </div>
 
 <div class="backend-card" style="margin-bottom:18px;">
@@ -149,7 +149,7 @@
       <button type="submit" class="btn-pill btn-pill-blue"><span>Simpan Pengaturan WhatsApp</span></button>
     </div>
   </form>
-  <details style="margin-top:6px;font-size:.86rem;">
+  {{-- <details style="margin-top:6px;font-size:.86rem;">
     <summary style="cursor:pointer;font-weight:800;color:var(--color-primary);">Cara mendapatkan token Fonnte</summary>
     <ol style="margin:10px 0 0 18px;line-height:1.7;">
       <li>Daftar di <a href="https://fonnte.com" target="_blank" rel="noopener">fonnte.com</a> (ada kuota trial gratis).</li>
@@ -157,7 +157,7 @@
       <li>Salin <b>Token</b> perangkat tersebut, tempel di kolom Token Fonnte, lalu Simpan.</li>
       <li>Pastikan status perangkat <b>Connected</b>; bila HP offline, OTP WA gagal terkirim.</li>
     </ol>
-  </details>
+  </details> --}}
 </div>
 
 <div class="backend-card">

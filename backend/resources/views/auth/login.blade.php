@@ -41,7 +41,7 @@
         Masuk dengan Google
       </button>
       <p class="auth-switch-text">Belum memiliki akun? <a href="{{ route('register') }}">Daftar sekarang</a></p>
-      <div class="backend-card" style="margin-top:16px;font-size:.8rem;">Akun demo (password: <b>password</b>):<br>superadmin@batikbinar.id • admin@batikbinar.id • user@batikbinar.id</div>
+      {{-- <div class="backend-card" style="margin-top:16px;font-size:.8rem;">Akun demo (password: <b>password</b>):<br>superadmin@batikbinar.id • admin@batikbinar.id • user@batikbinar.id</div> --}}
     </form>
   </div>
 </div>
