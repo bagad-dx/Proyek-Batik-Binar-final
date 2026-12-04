@@ -6,6 +6,7 @@ use App\Mail\OtpMail;
 use App\Models\OtpSetting;
 use App\Models\OtpVerification;
 use App\Models\User;
+use App\Services\OtpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -415,11 +416,9 @@ class OtpFlowTest extends TestCase
         OtpSetting::set('demo', '1');
         $this->post('/register', $this->payload())->assertRedirect('/register/otp');
 
-        $code = null;
-        Mail::assertSent(OtpMail::class, function (OtpMail $mail) use (&$code) {
-            $code = $mail->code;
-            return true;
-        });
+        $code = session('otp_demo_code');
+        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $code);
+        Mail::assertNothingSent();
 
         $this->get('/register/otp')
             ->assertOk()
@@ -436,9 +435,20 @@ class OtpFlowTest extends TestCase
         config(['app.debug' => true]);
         OtpSetting::set('demo', '1');
 
+        $this->getJson('/api/otp/config')
+            ->assertOk()
+            ->assertJson([
+                'email_configured' => true,
+                'demo' => true,
+                'delivery' => 'demo',
+            ]);
+
         $response = $this->postJson('/api/otp/request', $this->payload())
             ->assertCreated()
             ->assertJsonStructure(['demo_code']);
+
+        $response->assertJson(['via' => 'demo']);
+        Mail::assertNothingSent();
 
         $code = $response->json('demo_code');
         $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
@@ -446,6 +456,27 @@ class OtpFlowTest extends TestCase
         $this->postJson('/api/otp/verify', [
             'email' => 'bagas@example.com',
             'code' => $code,
+        ])->assertCreated();
+    }
+
+    public function test_mode_demo_kirim_ulang_tidak_menghubungi_mailer_meski_smtp_siapp(): void
+    {
+        config(['app.debug' => true]);
+        OtpSetting::set('demo', '1');
+
+        $this->postJson('/api/otp/request', $this->payload())->assertCreated();
+        $pending = OtpVerification::where('email', 'bagas@example.com')->firstOrFail();
+        $pending->update(['last_sent_at' => now()->subSeconds(OtpService::RESEND_SECONDS + 1)]);
+
+        $response = $this->postJson('/api/otp/resend', ['email' => 'bagas@example.com'])
+            ->assertOk()
+            ->assertJson(['sent' => true, 'via' => 'demo'])
+            ->assertJsonStructure(['demo_code']);
+
+        Mail::assertNothingSent();
+        $this->postJson('/api/otp/verify', [
+            'email' => 'bagas@example.com',
+            'code' => $response->json('demo_code'),
         ])->assertCreated();
     }
 

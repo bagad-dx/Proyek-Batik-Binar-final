@@ -20,10 +20,6 @@ class AuthController extends Controller
     {
         return view('auth.register', [
             'emailReady' => OtpService::channelAvailable('email'),
-            'emailEnabled' => OtpSetting::emailEnabled(),
-            'emailDeliveryReady' => OtpSetting::emailEnabled() && OtpSetting::emailReady(),
-            'demoMode' => OtpSetting::demoEnabled(),
-            'localFallback' => OtpSetting::localFallback(),
         ]);
     }
 
@@ -171,7 +167,6 @@ class AuthController extends Controller
         return view('auth.verify-otp', [
             'emailReady' => OtpService::channelAvailable('email'),
             'emailEnabled' => OtpSetting::emailEnabled(),
-            'emailDeliveryReady' => OtpSetting::emailEnabled() && OtpSetting::emailReady(),
             'localFallback' => OtpSetting::localFallback(),
             'demoCode' => $demoEnabled ? session('otp_demo_code') : null,
             'channel' => $channel,

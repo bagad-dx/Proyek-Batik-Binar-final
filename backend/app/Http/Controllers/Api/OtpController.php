@@ -222,10 +222,7 @@ class OtpController extends Controller
             'email_enabled' => $status['email_enabled'],
             'demo' => $status['demo'],
             'local_fallback' => $status['local_fallback'],
-            'delivery' => $status['demo'] && (
-                ! $status['email_enabled']
-                || (! $status['email_ready'] && ! $status['local_fallback'])
-            ) ? 'demo' : ($status['local_fallback'] ? 'log' : 'live'),
+            'delivery' => $status['demo'] ? 'demo' : ($status['local_fallback'] ? 'log' : 'live'),
             'ttl_minutes' => OtpVerification::TTL_MINUTES,
             'max_attempts' => OtpVerification::MAX_ATTEMPTS,
             'resend_seconds' => OtpService::RESEND_SECONDS,

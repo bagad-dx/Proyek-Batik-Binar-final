@@ -9,16 +9,14 @@
     </div>
     <div class="auth-header">
       <h2>Verifikasi Pendaftaran</h2>
-      @if($demoCode && ! ($emailDeliveryReady ?? false))
+      @if($demoCode)
         <p>Mode demo aktif: kode OTP tampil di layar dan tidak dikirim ke email. Berlaku 10 menit, maks 5x salah.</p>
-      @elseif($demoCode)
-        <p>Mode demo aktif: kode OTP dikirim ke <b>{{ $destMasked }}</b> dan juga ditampilkan di layar. Berlaku 10 menit, maks 5x salah.</p>
       @elseif(($localFallback ?? false) && ($emailEnabled ?? false))
         <p>Mode tes lokal: kode OTP ditulis ke <code>storage/logs/otp-log.log</code>, bukan dikirim ke {{ $channel === 'wa' ? 'WhatsApp' : 'email' }}. Berlaku 10 menit, maks 5x salah.</p>
       @else
         <p>Kode OTP 6 digit dikirim ke <b>{{ $destMasked }}</b> via <b>{{ $channel === 'wa' ? 'WhatsApp' : 'Email' }}</b>. Berlaku 10 menit, maks 5x salah.</p>
       @endif
-      @if($channel === 'email' && ($emailDeliveryReady ?? false))
+      @if($channel === 'email' && ! $demoCode)
         <p class="service-desc" style="margin-top:6px;">Tidak menemukan email? Cek folder <b>Spam / Promosi</b>.</p>
       @endif
     </div>
@@ -39,8 +37,8 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <label style="flex:1;min-width:120px;cursor:{{ $emailReady ? 'pointer' : 'not-allowed' }};opacity:{{ $emailReady ? '1' : '.5' }};">
             <input type="radio" name="channel" value="email" checked {{ $emailReady ? '' : 'disabled' }}>
-            <b>{{ $demoCode && ! ($emailDeliveryReady ?? false) ? 'Kode OTP di Layar' : 'Email' }}</b>
-            <small style="color:#888;">{{ $demoCode && ! ($emailDeliveryReady ?? false) ? '(Mode Demo)' : ($emailReady ? '' : '(belum diaktifkan admin)') }}</small>
+            <b>{{ $demoCode ? 'Kode OTP di Layar' : 'Email' }}</b>
+            <small style="color:#888;">{{ $demoCode ? '(Mode Demo)' : ($emailReady ? '' : '(belum diaktifkan admin)') }}</small>
           </label>
         </div>
       </div>

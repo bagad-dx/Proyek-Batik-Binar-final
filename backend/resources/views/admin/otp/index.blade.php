@@ -43,7 +43,7 @@
     Tampilkan Kode OTP di Layar {{ $status['demo'] ? '(AKTIF)' : '(nonaktif)' }}
   </h3>
   <p style="color:var(--color-text-muted);font-size:.88rem;margin-top:0;">
-    Mode demo menampilkan kode OTP asli pada halaman verifikasi dan tetap meminta kode itu untuk membuat akun. Mode ini tetap bisa dipakai saat verifikasi Email dinonaktifkan atau SMTP belum dikonfigurasi; pada kondisi itu kode hanya tampil di layar. Jika email aktif dan siap, pengiriman email tetap berjalan.
+    Mode demo membuat kode secara mandiri tanpa menghubungi Email/WhatsApp, meskipun kredensial pengiriman tersedia. Kode tampil pada halaman verifikasi dan tetap harus dimasukkan untuk membuat akun. Tombol Kirim Tes tetap menguji pengiriman email/WhatsApp secara terpisah.
     Fitur ini hanya berlaku saat <code>APP_DEBUG=true</code>; jangan aktifkan saat aplikasi digunakan publik.
   </p>
   @if($status['demo_configured'] && ! $status['demo'])
@@ -65,8 +65,7 @@
     Mode Tes Lokal {{ $status['local_fallback'] ? '(AKTIF)' : '(nonaktif)' }}
   </h3>
   <p style="color:var(--color-text-muted);font-size:.88rem;margin-top:0;">
-    Untuk pengembangan tanpa kredensial: kode OTP <b>tidak dikirim</b> ke email/WhatsApp, hanya ditulis ke <code>storage/logs/otp-log.log</code>.
-    Kode tetap tampil di layar jika Mode Demo diaktifkan. Matikan kedua mode ini sebelum aplikasi dipakai orang lain.
+    Untuk pengembangan tanpa kredensial: jika Mode Demo nonaktif, kode OTP <b>tidak dikirim</b> ke email/WhatsApp dan hanya ditulis ke <code>storage/logs/otp-log.log</code>. Jika Mode Demo aktif, kode dibuat mandiri dan tampil di layar tanpa dikirim atau ditulis ke log. Matikan kedua mode ini sebelum aplikasi dipakai orang lain.
   </p>
   <form method="POST" action="{{ route('admin.otp.local') }}">@csrf
     <label style="display:block;margin:8px 0;">

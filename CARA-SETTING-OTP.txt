@@ -5,10 +5,10 @@ Biasanya OTP dikirim ke Email (SMTP/Gmail). Kode berlaku 10 menit,
 maksimal 5x salah, sekali pakai. Akun dibuat hanya setelah kode benar.
 
 Untuk pengembangan, admin dapat mengaktifkan mode demo di panel OTP.
-Saat `APP_DEBUG=true`, kode tampil di halaman verifikasi; bila email belum
-dikonfigurasi, kode demo tetap bisa dibuat tanpa mengirim email. Jika email
-sudah siap, pengiriman email tetap berjalan. Mode Demo tidak menonaktifkan
-verifikasi OTP.
+Saat `APP_DEBUG=true`, kode tampil di halaman verifikasi dan dibuat tanpa
+menghubungi email/WhatsApp, meskipun mailer sudah dikonfigurasi. Tombol
+"Kirim Tes" tetap menguji pengiriman mailer secara terpisah. Mode Demo tidak
+menonaktifkan verifikasi OTP.
 
 
 ===========================================================
@@ -87,9 +87,10 @@ Catatan Fonnte:
 
 
 --- 2C. MODE TES LOKAL (TANPA KREDENSIAL / UNTUK PENGEMBANGAN) ---
-Dipakai kalau ingin mencoba alur daftar padahal App Password Gmail / token
-Fonnte belum ada. Kode TIDAK dikirim ke mana pun dan ditulis ke file log.
-Jika Mode Demo juga aktif dan `APP_DEBUG=true`, kode juga tampil di layar.
+Dipakai untuk mencatat percobaan OTP tanpa App Password Gmail / token Fonnte,
+selama Mode Demo nonaktif. Kode tidak dikirim dan ditulis ke file log. Jika
+Mode Demo aktif dan `APP_DEBUG=true`, kode hanya dibuat untuk layar—tidak
+dikirim dan tidak ditulis ke log.
 
 1. Buka panel OTP, bagian "Mode Tes Lokal", centang
    "Aktifkan mode tes lokal (OTP hanya ke file log)" lalu "Simpan Mode Tes".
@@ -104,12 +105,13 @@ Status channel di halaman daftar akan berubah menjadi "Mode tes lokal"
 `local_fallback: true` dan `delivery: "log"`.
 
 --- 2D. MODE DEMO (TAMPILKAN KODE DI LAYAR) ---
-Untuk menguji pendaftaran tanpa SMTP, aktifkan `APP_DEBUG=true`, lalu di
+Untuk menguji pendaftaran secara independen dari SMTP, aktifkan
+`APP_DEBUG=true`, lalu di
 panel OTP centang "Aktifkan mode demo (kode OTP terlihat di layar
 verifikasi)" dan simpan. Tombol Daftar tetap aktif meski opsi verifikasi
 Email dimatikan. Kode tampil pada halaman verifikasi dan tetap harus
-dimasukkan untuk membuat akun. Jika Email aktif dan SMTP telah dikonfigurasi,
-email tetap dikirim.
+dimasukkan untuk membuat akun. Mode ini tidak menghubungi Email, WhatsApp,
+atau menulis kode ke log, meskipun pengaturan pengiriman lainnya aktif.
 
 Matikan mode demo dan `APP_DEBUG` sebelum aplikasi digunakan publik karena
 kode OTP asli akan terlihat oleh pendaftar.
