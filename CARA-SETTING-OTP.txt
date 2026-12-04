@@ -151,13 +151,11 @@ Perintah ini mengirim pesan uji nyata dan menampilkan penyebab bila gagal.
 ===========================================================
 5. ALUR APLIKASI
 ===========================================================
-1. Halaman native  : frontend/register.html & backend/public/register.html
-                     (http://127.0.0.1:8000/register.html)
-   Isi form -> Daftar -> masukkan OTP yang dikirim ke email. Saat Mode Demo
-   aktif di lingkungan debug, kode juga/atau tampil di layar.
-
-2. Form web Blade  : http://127.0.0.1:8000/register
-                     -> /register/otp -> masukkan kode -> login otomatis.
+1. Halaman daftar  : http://127.0.0.1:8000/register
+   Halaman memakai alur OTP dua langkah langsung di halaman yang sama:
+   isi form -> Daftar -> masukkan OTP pada panel verifikasi. Saat Mode Demo
+   aktif di lingkungan debug, kode juga tampil di panel tersebut.
+   URL lama `/register.html` sengaja tidak disediakan (404).
 
 3. API             : POST /api/otp/request  (minta kode)
                      POST /api/otp/verify   (verifikasi -> token + user)
@@ -215,7 +213,8 @@ Perintah ini mengirim pesan uji nyata dan menampilkan penyebab bila gagal.
 - Login tetap email/username + password seperti semula.
 - Register lama POST /api/register masih aktif (kompatibilitas), tapi form
   sudah memakai alur OTP.
-- File register.html di akar folder ("salinan lama") tidak dipakai; yang
-  dipakai `frontend/register.html` + `backend/public/register.html`.
-- Halaman pengaturan: `frontend/` dan `backend/public/` memakai
-  `native-api.js` yang sama (salinan identik).
+- `frontend/register.html` hanya menjadi referensi sumber UI; halaman aktif
+  adalah route `/register` yang dirender oleh `auth/register.blade.php`.
+- `backend/public/register.html` sudah dihapus agar URL `/register.html`
+  tidak bisa dipakai untuk melewati route pendaftaran.
+- `native-api.js` menjalankan alur OTP inline pada route `/register`.

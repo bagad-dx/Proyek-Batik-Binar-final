@@ -220,7 +220,7 @@
     });
   }
 
-  /* ---------- register.html (2 langkah: data diri -> verifikasi OTP) ----------
+  /* ---------- Halaman pendaftaran (2 langkah: data diri -> verifikasi OTP) ----------
      Kode OTP 6 digit dikirim NYATA ke Email (SMTP),
      berlaku 10 menit, maks 5x salah. Bila pengiriman gagal, pendaftaran
      ditolak dengan pesan error.

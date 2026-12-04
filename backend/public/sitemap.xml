@@ -11,5 +11,5 @@
   <url><loc>https://batikbinar.id/pembayaran.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://batikbinar.id/checkout.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://batikbinar.id/login.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://batikbinar.id/register.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://batikbinar.id/register</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
 </urlset>

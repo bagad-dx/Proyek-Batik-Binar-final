@@ -290,11 +290,16 @@ class OtpFlowTest extends TestCase
     {
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Kirim Kode Verifikasi (OTP) ke')
+            ->assertSee('id="registerForm"', false)
             ->assertSee('id="pwdStrengthMeter"', false)
             ->assertSee('id="pwdStrengthText"', false)
-            ->assertSee('name="channel" value="email"', false)
+            ->assertSee('native-api.js', false)
             ->assertDontSee('name="channel" value="wa"', false);
+    }
+
+    public function test_halaman_register_html_lama_tidak_dapat_diakses(): void
+    {
+        $this->get('/register.html')->assertNotFound();
     }
 
     public function test_register_web_menampilkan_mode_demo_tanpa_email(): void
@@ -312,7 +317,6 @@ class OtpFlowTest extends TestCase
 
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Kode OTP di Layar')
             ->assertSee('id="pwdStrengthMeter"', false);
 
         $this->post('/register', $this->payload())
@@ -338,8 +342,9 @@ class OtpFlowTest extends TestCase
 
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Belum diaktifkan admin')
-            ->assertSee('Verifikasi OTP email belum aktif.')
+            ->assertSee('id="registerForm"', false)
+            ->assertSee('native-api.js', false)
+            ->assertSee('disabled', false)
             ->assertDontSee('name="channel" value="wa"', false);
     }
 
