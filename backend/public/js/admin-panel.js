@@ -39,7 +39,7 @@
   });
 
   /* ===== DROPDOWN NOTIFIKASI (data live dari /api/notifications) =====
-     Struktur mengikuti referensi admin.html; isinya diambil dari API,
+     Struktur mengikuti referensi admin.php; isinya diambil dari API,
      bukan data contoh. Gagal/tanpa token -> tampil status kosong, lonceng tetap jalan. */
   (function initNotifDropdown() {
     var bellBtn = document.getElementById('notifBellBtn');
@@ -129,7 +129,7 @@
           if (typeof unreadTotal === 'number' && unreadTotal > 0) unreadTotal -= 1;
           updateBadge();
           markRead(it.id);
-          var url = it.url || 'pesanan.html';
+          var url = it.url || 'pesanan.php';
           if (url.indexOf('http') !== 0 && url.charAt(0) !== '/') url = '/' + url;
           window.location.href = url;
         });

@@ -274,7 +274,7 @@ class OtpFlowTest extends TestCase
 
     public function test_alur_pendaftaran_web_memakai_otp_asli(): void
     {
-        $this->post('/register', $this->payload())->assertRedirect('/register/otp');
+        $this->post('/register.php', $this->payload())->assertRedirect('/register/otp.php');
 
         $code = null;
         Mail::assertSent(OtpMail::class, function (OtpMail $mail) use (&$code) {
@@ -282,14 +282,14 @@ class OtpFlowTest extends TestCase
             return true;
         });
 
-        $this->post('/register/otp', ['code' => $code])->assertRedirect('/dashboard');
+        $this->post('/register/otp.php', ['code' => $code])->assertRedirect('/dashboard.php');
         $this->assertAuthenticated();
         $this->assertDatabaseHas('pengguna', ['email' => 'bagas@example.com', 'role' => 'user']);
     }
 
     public function test_halaman_register_web_dapat_dibuka(): void
     {
-        $this->get('/register')
+        $this->get('/register.php')
             ->assertOk()
             ->assertSee('id="registerForm"', false)
             ->assertSee('id="pwdStrengthMeter"', false)
@@ -298,9 +298,9 @@ class OtpFlowTest extends TestCase
             ->assertDontSee('name="channel" value="wa"', false);
     }
 
-    public function test_halaman_register_html_lama_tidak_dapat_diakses(): void
+    public function test_halaman_register_html_lama_diarahkan_ke_route_php(): void
     {
-        $this->get('/register.html')->assertNotFound();
+        $this->get('/register.html')->assertRedirect('/register.php');
     }
 
     public function test_register_web_menampilkan_mode_demo_tanpa_email(): void
@@ -316,17 +316,17 @@ class OtpFlowTest extends TestCase
         OtpSetting::set('email_enabled', '0');
         OtpSetting::set('local_fallback', '0');
 
-        $this->get('/register')
+        $this->get('/register.php')
             ->assertOk()
             ->assertSee('id="pwdStrengthMeter"', false);
 
-        $this->post('/register', $this->payload())
-            ->assertRedirect('/register/otp');
+        $this->post('/register.php', $this->payload())
+            ->assertRedirect('/register/otp.php');
 
         $code = session('otp_demo_code');
         $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $code);
 
-        $this->get('/register/otp')
+        $this->get('/register/otp.php')
             ->assertOk()
             ->assertSee('MODE DEMO')
             ->assertSee('kode OTP tampil di layar dan tidak dikirim ke email')
@@ -341,7 +341,7 @@ class OtpFlowTest extends TestCase
         OtpSetting::set('email_enabled', '0');
         OtpSetting::set('wa_enabled', '1');
 
-        $this->get('/register')
+        $this->get('/register.php')
             ->assertOk()
             ->assertSee('id="registerForm"', false)
             ->assertSee('native-api.js', false)
@@ -369,7 +369,7 @@ class OtpFlowTest extends TestCase
         $this->withSession([
             'otp_email' => 'bagas@example.com',
             'otp_channel' => 'wa',
-        ])->get('/register/otp')
+        ])->get('/register/otp.php')
             ->assertOk()
             ->assertSee('Tidak menerima kode? Kirim ulang ke')
             ->assertSee('(belum diaktifkan admin)')
@@ -381,7 +381,7 @@ class OtpFlowTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin', 'username' => 'adminuji', 'is_active' => true]);
 
         $this->actingAs($admin)
-            ->get('/panel/admin/otp')
+            ->get('/panel/admin/otp.php')
             ->assertOk()
             ->assertSee('Pengaturan Pengiriman OTP')
             ->assertSee('Aktifkan verifikasi lewat Email')
@@ -395,14 +395,14 @@ class OtpFlowTest extends TestCase
         config(['app.debug' => true]);
         $admin = User::factory()->create(['role' => 'admin', 'username' => 'adminuji', 'is_active' => true]);
 
-        $this->actingAs($admin)->post('/panel/admin/otp/demo-mode', ['demo' => '1'])
+        $this->actingAs($admin)->post('/panel/admin/otp/demo-mode.php', ['demo' => '1'])
             ->assertRedirect()
             ->assertSessionHas('success');
 
         $this->assertSame('1', OtpSetting::get('demo'));
         $this->assertTrue(OtpSetting::status()['demo']);
 
-        $this->actingAs($admin)->post('/panel/admin/otp/demo-mode', [])
+        $this->actingAs($admin)->post('/panel/admin/otp/demo-mode.php', [])
             ->assertRedirect()
             ->assertSessionHas('success');
 
@@ -414,19 +414,19 @@ class OtpFlowTest extends TestCase
     {
         config(['app.debug' => true]);
         OtpSetting::set('demo', '1');
-        $this->post('/register', $this->payload())->assertRedirect('/register/otp');
+        $this->post('/register.php', $this->payload())->assertRedirect('/register/otp.php');
 
         $code = session('otp_demo_code');
         $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $code);
         Mail::assertNothingSent();
 
-        $this->get('/register/otp')
+        $this->get('/register/otp.php')
             ->assertOk()
             ->assertSee('MODE DEMO')
             ->assertSee($code)
             ->assertSee('name="code"', false);
 
-        $this->post('/register/otp', ['code' => $code])->assertRedirect('/dashboard');
+        $this->post('/register/otp.php', ['code' => $code])->assertRedirect('/dashboard.php');
         $this->assertAuthenticated();
     }
 
@@ -529,7 +529,7 @@ class OtpFlowTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin', 'username' => 'adminuji', 'is_active' => true]);
 
-        $this->actingAs($admin)->put('/panel/admin/otp', [
+        $this->actingAs($admin)->put('/panel/admin/otp.php', [
             'email_enabled' => '1',
             'wa_enabled' => '1',
             'mail_host' => 'smtp.gmail.com',
@@ -546,7 +546,7 @@ class OtpFlowTest extends TestCase
         $this->assertSame('token-abc', OtpSetting::get('fonnte_token'));
 
         // Simpan form WhatsApp tanpa mengisi password: password lama TIDAK boleh hilang.
-        $this->actingAs($admin)->put('/panel/admin/otp', [
+        $this->actingAs($admin)->put('/panel/admin/otp.php', [
             'email_enabled' => '1',
             'wa_enabled' => '1',
             'mail_host' => 'smtp.gmail.com',

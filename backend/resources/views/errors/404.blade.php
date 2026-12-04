@@ -42,8 +42,8 @@
     <h1>Halaman Tidak Ditemukan</h1>
     <p>Maaf, halaman yang Anda cari tidak ada atau sudah dipindahkan. Mungkin tautannya sudah berubah, atau Anda salah mengetik alamatnya. Mari kembali menjelajahi warisan batik tulis Paoman.</p>
     <div class="actions">
-      <a class="primary" href="/">Kembali ke Beranda</a>
-      <a class="ghost" href="/galeri.html">Jelajahi Galeri</a>
+      <a class="primary" href="{{ route('home') }}">Kembali ke Beranda</a>
+      <a class="ghost" href="/galeri.php">Jelajahi Galeri</a>
     </div>
   </main>
 </body>

@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Keep the former static page URLs as redirects to their PHP route.
+    RewriteRule ^(.+)\.html$ /$1.php [R=301,L,NC,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

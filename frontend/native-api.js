@@ -97,7 +97,7 @@
 
   async function doLogout() {
     try { if (store.token) await api('/logout', { method: 'POST' }); } catch (e) {}
-    if (!SAME_ORIGIN) { store.clear(); window.location.href = 'index.html'; return; }
+    if (!SAME_ORIGIN) { store.clear(); window.location.href = 'index.php'; return; }
     try {
       await fetch(API_BASE + '/sanctum/csrf-cookie', { headers: { Accept: 'application/json' } });
       const m = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
@@ -107,7 +107,7 @@
       });
     } catch (e) {}
     store.clear();
-    window.location.href = 'index.html';
+    window.location.href = 'index.php';
   }
 
   /* ---------- header: status login ---------- */
@@ -119,9 +119,9 @@
     if (!wraps.length) return;
     const wrap = wraps[0];
     const paintGuest = () => {
-      if (!wrap.querySelector('a.btn-pill[href="login.html"]')) {
+      if (!wrap.querySelector('a.btn-pill[href="login.php"]')) {
         const a = document.createElement('a');
-        a.href = 'login.html';
+        a.href = 'login.php';
         a.className = 'btn-pill btn-pill-blue';
         a.style.cssText = 'padding:8px 18px;font-size:.88rem;';
         a.innerHTML = '<span>Login</span>';
@@ -132,15 +132,15 @@
     try {
       const me = await api('/me');
       try { localStorage.setItem('binar_user', JSON.stringify(me)); } catch (e) {}
-      wrap.querySelectorAll('a.btn-pill[href="login.html"]').forEach((el) => el.remove());
-      wrap.querySelectorAll('a.nav-icon-btn[href="dashboard.html"]').forEach((el) => el.remove());
+      wrap.querySelectorAll('a.btn-pill[href="login.php"]').forEach((el) => el.remove());
+      wrap.querySelectorAll('a.nav-icon-btn[href="dashboard.php"]').forEach((el) => el.remove());
       // foto profil bila ada, huruf inisial nama bila belum ada foto
       const initial = ((me.name || me.username || '?') + '').trim().charAt(0).toUpperCase();
       const av = me.avatar
         ? '<img src="' + esc(imgUrl(me.avatar, '')) + '" alt="Foto profil" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 12px rgba(21,42,136,.25);">'
         : '<span style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#152A88,#0B5FA5);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;border:2px solid #fff;box-shadow:0 4px 12px rgba(21,42,136,.25);">' + esc(initial) + '</span>';
       const prof = document.createElement('a');
-      prof.href = 'dashboard.html';
+      prof.href = 'dashboard.php';
       prof.title = 'Akun saya';
       prof.style.cssText = 'display:inline-flex;align-items:center;gap:8px;text-decoration:none;';
       prof.innerHTML = av + '<b style="font-size:.88rem;color:inherit;">' + esc(me.name || me.username) + '</b>';
@@ -159,7 +159,7 @@
     }
   }
 
-  /* ---------- login.html ---------- */
+  /* ---------- login.php ---------- */
   // rename SEBELUM script.js pasang handler (script ini jalan saat parsing,
   // handler script.js dipasang saat DOMContentLoaded) agar validasi+redirect
   // palsu tidak ikut jalan.
@@ -175,15 +175,15 @@
      selain itu (termasuk pendaftar baru) -> beranda user. */
   function afterLoginRedirect(user) {
     const role = user && user.role;
-    if (role === 'superadmin') return API_BASE + '/panel/superadmin/dashboard';
-    if (role === 'admin') return API_BASE + '/panel/admin/dashboard';
-    /* Pengaman login Belanja: hormati ?redirect= (hanya path .html relatif
+    if (role === 'superadmin') return API_BASE + '/panel/superadmin/dashboard.php';
+    if (role === 'admin') return API_BASE + '/panel/admin/dashboard.php';
+    /* Pengaman login Belanja: hormati ?redirect= (hanya path .php relatif
        di situs ini) agar user kembali ke belanja setelah login. */
     try {
       const red = new URLSearchParams(window.location.search).get('redirect') || '';
-      if (/^[A-Za-z0-9._\-\/]+\.html(\?.*)?$/.test(red) && red.indexOf('..') === -1 && red.indexOf('//') === -1 && red.indexOf(':') === -1) return red;
+      if (/^[A-Za-z0-9._\-\/]+\.php(\?.*)?$/.test(red) && red.indexOf('..') === -1 && red.indexOf('//') === -1 && red.indexOf(':') === -1) return red;
     } catch (e) {}
-    return 'index.html';
+    return 'index.php';
   }
   function afterLoginMessage(user) {
     const role = user && user.role;
@@ -452,7 +452,7 @@
         await ensureWebSession(pending.email, document.getElementById('regPassword').value);
         stopTimers();
         toast('Akun terverifikasi! Selamat datang di Batik Binar.', 'success');
-        setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+        setTimeout(() => { window.location.href = 'index.php'; }, 1200);
       } catch (err) {
         toast(err.message, 'error');
       } finally {
@@ -620,8 +620,8 @@
       const host = meta.midtrans_is_production ? 'app.midtrans.com' : 'app.sandbox.midtrans.com';
       await loadScript('https://' + host + '/snap/snap.js');
       window.snap.pay(snapToken, {
-        onSuccess: function () { toast('Pembayaran berhasil!', 'success'); setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000); },
-        onPending: function () { toast('Menunggu pembayaran...', 'info'); setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000); },
+        onSuccess: function () { toast('Pembayaran berhasil!', 'success'); setTimeout(() => { window.location.href = 'dashboard.php'; }, 1000); },
+        onPending: function () { toast('Menunggu pembayaran...', 'info'); setTimeout(() => { window.location.href = 'dashboard.php'; }, 1000); },
         onClose: function () { toast('Jendela pembayaran ditutup.', 'info'); },
       });
     } catch (err) {
@@ -661,7 +661,7 @@
     });
   }
 
-  /* ---------- belanja.html: grid + checkout dari API ---------- */
+  /* ---------- belanja.php: grid + checkout dari API ---------- */
   let API_PRODUCTS = [];
   let API_META = null;
   async function loadMeta() {
@@ -740,7 +740,7 @@
     };
     if (p.stok > 0) {
       mkBtn('Checkout Website', 'btn-pill-blue', () => {
-        if (!store.token) { toast('Login dulu untuk checkout.', 'info'); setTimeout(() => { window.location.href = 'login.html'; }, 900); return; }
+        if (!store.token) { toast('Login dulu untuk checkout.', 'info'); setTimeout(() => { window.location.href = 'login.php'; }, 900); return; }
         renderCheckoutForm(p, coBox);
       });
     }
@@ -803,7 +803,7 @@
         try {
           const o = await api('/orders', { method: 'POST', body: payload });
           if (o.direct_pay) {
-            window.location.href = 'pembayaran.html?order_id=' + o.order.id;
+            window.location.href = 'pembayaran.php?order_id=' + o.order.id;
           } else if (o.snap_token) {
             closeShopModal();
             payWithSnap(o.snap_token);
@@ -871,7 +871,7 @@
             const add = e.target.closest('[data-add]');
             if (add) { e.stopPropagation(); addToCart(add.getAttribute('data-add'), 1); return; }
             if (e.target.closest('.nb-heart')) return;
-            window.location.href = 'produk.html?id=' + card.getAttribute('data-id');
+            window.location.href = 'produk.php?id=' + card.getAttribute('data-id');
           });
         });
       };
@@ -888,7 +888,7 @@
     })();
   }
 
-  /* ---------- dashboard.html: data live ---------- */
+  /* ---------- dashboard.php: data live ---------- */
   /* Avatar dashboard user: foto profil bila ada, inisial bila belum. */
   function paintDashAvatars(me) {
     const src = me && me.avatar ? imgUrl(me.avatar, '') : '';
@@ -905,7 +905,7 @@
   async function initNativeDashboard() {
     const hero = document.querySelector('.dash-hero-title');
     if (!hero || !document.querySelector('.dash-orders-list')) return;
-    if (!store.token) { window.location.href = 'login.html'; return; }
+    if (!store.token) { window.location.href = 'login.php'; return; }
     try {
       // 1 panggilan ringkas: profil + pesanan aktif + riwayat + wishlist + terbaru
       const s = await api('/dashboard/summary');
@@ -940,20 +940,20 @@
       const list = document.querySelector('.dash-orders-list');
       if (list) {
         if (!orders.length) {
-          list.innerHTML = '<p class="service-desc">Belum ada pesanan. <a href="belanja.html">Belanja dulu</a></p>';
+          list.innerHTML = '<p class="service-desc">Belum ada pesanan. <a href="belanja.php">Belanja dulu</a></p>';
         } else {
           list.innerHTML = orders.slice(0, 5).map(orderItemHtml).join('');
           bindOrderButtons(list);
         }
       }
-      const logoutBtn = document.querySelector('.nav-actions a.btn-pill[href="login.html"]');
+      const logoutBtn = document.querySelector('.nav-actions a.btn-pill[href="login.php"]');
       if (logoutBtn) logoutBtn.addEventListener('click', (e) => { e.preventDefault(); doLogout(); });
     } catch (e) {
       // Hanya sesi kedaluwarsa yang melempar ke login; error lain (mis.
       // jaringan) tidak boleh menghapus token + menendang user.
       if (String(e.message).includes('401') || String(e.message).includes('Unauthenticated')) {
         store.clear();
-        window.location.href = 'login.html';
+        window.location.href = 'login.php';
         return;
       }
       toast(e.message, 'error');
@@ -979,7 +979,7 @@
         b.dataset.bound = '1';
         b.addEventListener('click', async (e) => {
           e.stopPropagation();
-          if (!store.token) { toast('Login dulu untuk wishlist.', 'info'); setTimeout(() => { window.location.href = 'login.html'; }, 900); return; }
+          if (!store.token) { toast('Login dulu untuk wishlist.', 'info'); setTimeout(() => { window.location.href = 'login.php'; }, 900); return; }
           const pid = b.getAttribute('data-wish');
           try {
             if (wishSet.has(String(pid))) {
@@ -999,7 +999,7 @@
   }
 
   async function addToCart(productId, jumlah) {
-    if (!store.token) { toast('Login dulu untuk belanja.', 'info'); setTimeout(() => { window.location.href = 'login.html'; }, 900); return; }
+    if (!store.token) { toast('Login dulu untuk belanja.', 'info'); setTimeout(() => { window.location.href = 'login.php'; }, 900); return; }
     try {
       await api('/cart', { method: 'POST', body: { product_id: Number(productId), jumlah: jumlah || 1 } });
       toast('Masuk keranjang.', 'success');
@@ -1047,7 +1047,7 @@
       const cart = await api('/cart');
       const items = cart.items || [];
       if (!items.length) {
-        body.innerHTML = '<p class="service-desc">Keranjang kosong. <a href="belanja.html">Belanja dulu</a></p>';
+        body.innerHTML = '<p class="service-desc">Keranjang kosong. <a href="belanja.php">Belanja dulu</a></p>';
         return;
       }
       window.__nbCartItems = items;
@@ -1105,7 +1105,7 @@
       document.getElementById('nbCheckoutBtn').addEventListener('click', () => {
         const sel = $$('.nb-pick', body).filter((c) => c.checked).map((c) => Number(c.getAttribute('data-pick')));
         if (!sel.length) { toast('Centang dulu barang yang mau dibeli.', 'info'); return; }
-        window.location.href = 'checkout.html?ids=' + sel.join(',');
+        window.location.href = 'checkout.php?ids=' + sel.join(',');
       });
     } catch (err) { body.innerHTML = '<p class="service-desc">' + esc(err.message) + '</p>'; }
   }
@@ -1161,11 +1161,11 @@
       try {
         const res = await api('/cart/checkout', { method: 'POST', body: payload });
         if (res.directs && res.directs.length === 1) {
-          window.location.href = 'pembayaran.html?order_id=' + res.directs[0].order_id;
+          window.location.href = 'pembayaran.php?order_id=' + res.directs[0].order_id;
         } else if (res.directs && res.directs.length > 1) {
           closeCartDrawer(); refreshCartBadge();
           toast('Pesanan dibuat! Lihat kode bayar tiap pesanan di dashboard.', 'success');
-          setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+          setTimeout(() => { window.location.href = 'dashboard.php'; }, 1200);
         } else if (res.snaps && res.snaps.length) { closeCartDrawer(); refreshCartBadge(); paySnapChain(res.snaps, res); }
         else { closeCartDrawer(); toast(res.midtrans_error || res.message, res.midtrans_error ? 'error' : 'success'); }
       } catch (err) { toast(err.message, 'error'); btn.disabled = false; btn.querySelector('span').textContent = 'Bayar Sekarang'; }
@@ -1177,11 +1177,11 @@
       const host = meta.midtrans_is_production ? 'app.midtrans.com' : 'app.sandbox.midtrans.com';
       await loadScript('https://' + host + '/snap/snap.js');
       const next = (i) => {
-        if (i >= snaps.length) { toast('Semua pembayaran selesai dibuat.', 'success'); setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000); return; }
+        if (i >= snaps.length) { toast('Semua pembayaran selesai dibuat.', 'success'); setTimeout(() => { window.location.href = 'dashboard.php'; }, 1000); return; }
         window.snap.pay(snaps[i].snap_token, {
           onSuccess: () => next(i + 1),
           onPending: () => next(i + 1),
-          onClose: () => { toast('Lanjutkan pembayaran dari dashboard.', 'info'); setTimeout(() => { window.location.href = 'dashboard.html'; }, 800); },
+          onClose: () => { toast('Lanjutkan pembayaran dari dashboard.', 'info'); setTimeout(() => { window.location.href = 'dashboard.php'; }, 800); },
         });
       };
       next(0);
@@ -1207,7 +1207,7 @@
     btn.setAttribute('aria-label', 'Keranjang');
     btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="nb-cart-count" id="nbCartCount" style="display:none;">0</span>';
     btn.addEventListener('click', () => {
-      if (!store.token) { toast('Login dulu untuk membuka keranjang.', 'info'); setTimeout(() => { window.location.href = 'login.html'; }, 900); return; }
+      if (!store.token) { toast('Login dulu untuk membuka keranjang.', 'info'); setTimeout(() => { window.location.href = 'login.php'; }, 900); return; }
       renderCartDrawer();
     });
     actions.insertBefore(btn, actions.firstChild);
@@ -1408,7 +1408,7 @@
         clearInterval(window.__payTick);
         if (typeof onExpire === 'function') { onExpire(); return; }
         const w = document.getElementById('payWarn');
-        if (w) w.innerHTML = '<b>Waktu habis.</b> Pesanan kedaluwarsa - silakan buat pesanan baru. <a href="belanja.html">Belanja lagi</a>';
+        if (w) w.innerHTML = '<b>Waktu habis.</b> Pesanan kedaluwarsa - silakan buat pesanan baru. <a href="belanja.php">Belanja lagi</a>';
         const btns = document.querySelectorAll('#payNowBtn,#payRefresh');
         btns.forEach((b) => { b.disabled = true; });
         return;
@@ -1423,7 +1423,7 @@
   async function initNativePayment() {
     const box = document.getElementById('payBox');
     if (!box) return;
-    if (!store.token) { window.location.href = 'login.html'; return; }
+    if (!store.token) { window.location.href = 'login.php'; return; }
     const oid = new URLSearchParams(window.location.search).get('order_id');
     if (!oid) { box.innerHTML = '<p class="service-desc">Pesanan tidak ditemukan.</p>'; return; }
     let pollId = null;
@@ -1445,10 +1445,10 @@
         '<div class="row"><span>Total Bayar</span><span>' + rupiah(o.grand_total || 0) + '</span></div>' +
         '<div class="row"><span>Status</span><span>Lunas - Diproses</span></div>' +
         '<div class="row"><span>Dibayar pada</span><span>' + esc(paidAt) + '</span></div></div>' +
-        '<div class="backend-actions" style="justify-content:center;margin-top:18px;"><a href="pesanan.html" class="btn-pill btn-pill-blue" style="padding:10px 22px;"><span>Lihat Pesanan</span></a> ' +
-        '<a href="dashboard.html" class="btn-pill btn-pill-royal" style="padding:10px 22px;"><span>Kembali ke Dashboard</span></a></div>' +
+        '<div class="backend-actions" style="justify-content:center;margin-top:18px;"><a href="pesanan.php" class="btn-pill btn-pill-blue" style="padding:10px 22px;"><span>Lihat Pesanan</span></a> ' +
+        '<a href="dashboard.php" class="btn-pill btn-pill-royal" style="padding:10px 22px;"><span>Kembali ke Dashboard</span></a></div>' +
         '<p class="service-desc" style="text-align:center;margin-top:12px;">Anda akan diarahkan ke dashboard...</p>';
-      setTimeout(() => { window.location.href = 'dashboard.html'; }, 6000);
+      setTimeout(() => { window.location.href = 'dashboard.php'; }, 6000);
     };
     const onPayExpired = async () => {
       stopPolling();
@@ -1457,7 +1457,7 @@
         if (chk && (chk.paid || chk.status === 'diproses')) { showPaidInvoice(chk); return; }
       } catch (e) {}
       const w = document.getElementById('payWarn');
-      if (w) w.innerHTML = '<b>Waktu habis.</b> Pesanan kedaluwarsa - silakan buat pesanan baru. <a href="belanja.html">Belanja lagi</a>';
+      if (w) w.innerHTML = '<b>Waktu habis.</b> Pesanan kedaluwarsa - silakan buat pesanan baru. <a href="belanja.php">Belanja lagi</a>';
       document.querySelectorAll('#payNowBtn,#payRefresh').forEach((b) => { b.disabled = true; });
     };
     const showPay = async (silent) => {
@@ -1473,8 +1473,8 @@
             const host = d.is_production ? 'app.midtrans.com' : 'app.sandbox.midtrans.com';
             await loadScript('https://' + host + '/snap/snap.js');
             window.snap.pay(d.snap_token, {
-              onSuccess: async () => { try { const chk = await checkPaidStatus(); if (chk && chk.paid) { showPaidInvoice(chk); return; } } catch (e) {} window.location.href = 'dashboard.html'; },
-              onPending: async () => { try { const chk = await checkPaidStatus(); if (chk && chk.paid) { showPaidInvoice(chk); return; } } catch (e) {} window.location.href = 'dashboard.html'; },
+              onSuccess: async () => { try { const chk = await checkPaidStatus(); if (chk && chk.paid) { showPaidInvoice(chk); return; } } catch (e) {} window.location.href = 'dashboard.php'; },
+              onPending: async () => { try { const chk = await checkPaidStatus(); if (chk && chk.paid) { showPaidInvoice(chk); return; } } catch (e) {} window.location.href = 'dashboard.php'; },
               onClose: () => {},
             });
           } catch (e) {}
@@ -1490,7 +1490,7 @@
       if (chk0 && (chk0.paid || chk0.status === 'diproses')) { showPaidInvoice(chk0); return; }
       const d = await api('/orders/' + oid + '/payment');
       if (d.status === 'batal') {
-        box.innerHTML = '<p class="service-desc" style="text-align:center;">Pesanan ini sudah dibatalkan/kedaluwarsa.</p><div class="backend-actions" style="justify-content:center;"><a href="pesanan.html" class="btn-pill btn-pill-blue" style="padding:10px 22px;"><span>Lihat Pesanan</span></a></div>';
+        box.innerHTML = '<p class="service-desc" style="text-align:center;">Pesanan ini sudah dibatalkan/kedaluwarsa.</p><div class="backend-actions" style="justify-content:center;"><a href="pesanan.php" class="btn-pill btn-pill-blue" style="padding:10px 22px;"><span>Lihat Pesanan</span></a></div>';
         return;
       }
       if (d.paid || d.status === 'diproses') {
@@ -1511,7 +1511,7 @@
         '<div class="row"><span>Subtotal Produk</span><span>' + rupiah(o.total_harga || 0) + '</span></div>' +
         '<div class="row"><span>Ongkos Kirim</span><span>' + rupiah(o.shipping_cost || 0) + '</span></div>' +
         '<div class="row grand"><span>Total Bayar</span><span>' + rupiah(grand) + '</span></div></div>' +
-        '<div class="backend-actions" style="margin:12px 0 0;"><a href="pesanan.html" class="btn-pill" style="padding:10px 20px;font-size:.82rem;"><span>Semua Pesanan</span></a> ' +
+        '<div class="backend-actions" style="margin:12px 0 0;"><a href="pesanan.php" class="btn-pill" style="padding:10px 20px;font-size:.82rem;"><span>Semua Pesanan</span></a> ' +
         '<button type="button" class="btn-pill btn-pill-royal" id="payCancelBtn" style="padding:10px 20px;font-size:.82rem;"><span>Batalkan</span></button></div></div>' +
         '<div class="backend-card" style="text-align:center;"><h3 class="service-title">Selesaikan dalam</h3>' +
         '<div class="pay-countdown" id="payCountdown">--:--:--</div>' +
@@ -1527,7 +1527,7 @@
         try {
           await api('/orders/' + oid + '/cancel', { method: 'PATCH' });
           toast('Pesanan dibatalkan.', 'success');
-          setTimeout(() => { window.location.href = 'pesanan.html'; }, 900);
+          setTimeout(() => { window.location.href = 'pesanan.php'; }, 900);
         } catch (err) { toast(err.message, 'error'); }
       });
       document.getElementById('payNowBtn').addEventListener('click', async (e) => {
@@ -1571,7 +1571,7 @@
             showPaidInvoice(chk);
           } else if (chk.status === 'batal') {
             toast('Pesanan ini sudah batal/kedaluwarsa.', 'error');
-            setTimeout(() => { window.location.href = 'pesanan.html'; }, 1200);
+            setTimeout(() => { window.location.href = 'pesanan.php'; }, 1200);
           } else {
             toast('Belum terdeteksi. Selesaikan pembayaran dulu ya.', 'info');
           }
@@ -1586,7 +1586,7 @@
     }
   }
 
-  /* ================= SEMUA PESANAN (pesanan.html) ================= */
+  /* ================= SEMUA PESANAN (pesanan.php) ================= */
   function orderItemHtml(o) {
     const img = imgUrl((o.product && (o.product.gambar_url || o.product.gambar)) || null, FALLBACK_IMG);
     const nm = (o.product && o.product.nama) || 'Produk';
@@ -1612,14 +1612,14 @@
       catch (err) { toast(err.message, 'error'); }
     }));
     $$('[data-repay]', root).forEach((b) => b.addEventListener('click', () => {
-      window.location.href = 'pembayaran.html?order_id=' + b.getAttribute('data-repay');
+      window.location.href = 'pembayaran.php?order_id=' + b.getAttribute('data-repay');
     }));
     $$('[data-sellerchat]', root).forEach((b) => b.addEventListener('click', () => openSellerChat(Number(b.getAttribute('data-sellerchat')))));
   }
   async function initNativeOrders() {
     const list = document.getElementById('allOrdersList');
     if (!list) return;
-    if (!store.token) { window.location.href = 'login.html'; return; }
+    if (!store.token) { window.location.href = 'login.php'; return; }
     try {
       const orders = await api('/my-orders');
       let f = 'semua';
@@ -1656,7 +1656,7 @@
     } catch (e) {
       if (String(e.message).includes('401') || String(e.message).includes('Unauthenticated')) {
         store.clear();
-        window.location.href = 'login.html';
+        window.location.href = 'login.php';
         return;
       }
       list.innerHTML = '<p class="service-desc">Gagal memuat pesanan: ' + esc(e.message) + '</p>';
@@ -1704,7 +1704,7 @@
           if (found) { openShopDetailApi(found.id); return; }
         }
         const m = String(p.url || '').match(/(\d+)\/?$/);
-        window.location.href = m ? 'produk.html?id=' + m[1] : 'belanja.html';
+        window.location.href = m ? 'produk.php?id=' + m[1] : 'belanja.php';
       });
       d.appendChild(b);
       body.appendChild(d);
@@ -1809,13 +1809,13 @@
         if (!n.items.length) { drop.innerHTML = '<p class="service-desc">Belum ada notifikasi.</p>'; }
         else {
           drop.innerHTML = n.items.map((x) =>
-            '<div class="nb-notif-item" data-notif-id="' + x.id + '" data-notif-url="' + esc(x.url || 'pesanan.html') + '" role="button" tabindex="0" style="padding:10px 12px;border-radius:12px;background:' + (x.dibaca_at ? '#fff' : 'var(--color-primary-light,#EEF2FF)') + ';margin-bottom:6px;cursor:pointer;">' +
+            '<div class="nb-notif-item" data-notif-id="' + x.id + '" data-notif-url="' + esc(x.url || 'pesanan.php') + '" role="button" tabindex="0" style="padding:10px 12px;border-radius:12px;background:' + (x.dibaca_at ? '#fff' : 'var(--color-primary-light,#EEF2FF)') + ';margin-bottom:6px;cursor:pointer;">' +
             '<b style="font-size:.82rem;">' + esc(x.judul) + '</b><p style="font-size:.78rem;margin:2px 0;color:var(--color-text-muted);">' + esc(x.pesan) + '</p></div>'
           ).join('');
           $$('.nb-notif-item', drop).forEach((el) => {
             const go = async () => {
               const id = el.getAttribute('data-notif-id');
-              const url = el.getAttribute('data-notif-url') || 'pesanan.html';
+              const url = el.getAttribute('data-notif-url') || 'pesanan.php';
               try { await api('/notifications/read', { method: 'PATCH', body: { id: Number(id) } }); } catch (e) {}
               window.location.href = url;
             };
@@ -1918,7 +1918,7 @@
     } catch (err) { toast(err.message, 'error'); }
   }
 
-  /* ================= DETAIL PRODUK (produk.html) ================= */
+  /* ================= DETAIL PRODUK (produk.php) ================= */
   async function initNativeProduct() {
     const wrap = document.getElementById('pdWrap');
     if (!wrap) return;
@@ -1953,8 +1953,8 @@
       document.getElementById('pdPlus').addEventListener('click', () => { qtyEl.textContent = Math.min(p.stok, getQty() + 1); });
       document.getElementById('pdCart').addEventListener('click', () => addToCart(p.id, getQty()));
       document.getElementById('pdBuy').addEventListener('click', () => {
-        if (!store.token) { toast('Login dulu untuk membeli.', 'info'); setTimeout(() => { window.location.href = 'login.html'; }, 900); return; }
-        window.location.href = 'checkout.html?product_id=' + p.id + '&qty=' + getQty();
+        if (!store.token) { toast('Login dulu untuk membeli.', 'info'); setTimeout(() => { window.location.href = 'login.php'; }, 900); return; }
+        window.location.href = 'checkout.php?product_id=' + p.id + '&qty=' + getQty();
       });
       // terkait se-kategori
       try {
@@ -1963,7 +1963,7 @@
         const rw = document.getElementById('pdRelated');
         if (rw && others.length) {
           rw.innerHTML = others.map((r) =>
-            '<div class="service-card"><div class="service-img-box" style="height:170px;"><a href="produk.html?id=' + r.id + '"><img src="' + esc(imgUrl(r.gambar_url || r.gambar, FALLBACK_IMG)) + '" alt="' + esc(r.nama) + '" style="height:100%;object-fit:cover;"></a></div>' +
+            '<div class="service-card"><div class="service-img-box" style="height:170px;"><a href="produk.php?id=' + r.id + '"><img src="' + esc(imgUrl(r.gambar_url || r.gambar, FALLBACK_IMG)) + '" alt="' + esc(r.nama) + '" style="height:100%;object-fit:cover;"></a></div>' +
             '<div class="service-body"><h3 class="service-title" style="font-size:.95rem;">' + esc(r.nama) + '</h3><div class="service-footer"><span class="service-meta-text">Rp ' + Number(r.harga).toLocaleString('id-ID') + '</span></div></div></div>'
           ).join('');
         } else if (rw) { rw.innerHTML = '<p class="service-desc">Tidak ada produk sejenis.</p>'; }
@@ -1973,11 +1973,11 @@
     }
   }
 
-  /* ================= CHECKOUT ALA SHOPEE (checkout.html) ================= */
+  /* ================= CHECKOUT ALA SHOPEE (checkout.php) ================= */
   async function initNativeCheckout() {
     const page = document.getElementById('coPage');
     if (!page) return;
-    if (!store.token) { window.location.href = 'login.html'; return; }
+    if (!store.token) { window.location.href = 'login.php'; return; }
     const qs = new URLSearchParams(window.location.search);
     const singlePid = qs.get('product_id');
     const singleQty = Math.max(1, parseInt(qs.get('qty') || '1', 10));
@@ -1991,7 +1991,7 @@
       } else {
         const cart = await api('/cart');
         items = (cart.items || []).filter((i) => !idsParam.length || idsParam.includes(i.id));
-        if (!items.length) { page.innerHTML = '<p class="service-desc">Tidak ada barang untuk checkout. <a href="belanja.html">Belanja dulu</a></p>'; return; }
+        if (!items.length) { page.innerHTML = '<p class="service-desc">Tidak ada barang untuk checkout. <a href="belanja.php">Belanja dulu</a></p>'; return; }
       }
       const expOpts = Object.entries(meta.expeditions || {}).map(([k, v]) =>
         '<option value="' + esc(k) + '" data-ongkir="' + v.ongkir + '">' + esc(v.label) + ' — Rp ' + Number(v.ongkir).toLocaleString('id-ID') + '</option>').join('');
@@ -2068,26 +2068,26 @@
               payment_method: 'midtrans', pay_channel: payload.pay_channel,
               bank: payload.bank, ewallet: payload.ewallet, store: payload.store,
             }});
-            if (res.direct_pay) { window.location.href = 'pembayaran.html?order_id=' + res.order.id; return; }
+            if (res.direct_pay) { window.location.href = 'pembayaran.php?order_id=' + res.order.id; return; }
             if (res.snap_token) { closeShopModalSafe(); payWithSnap(res.snap_token); return; }
             toast(res.midtrans_error || res.message, res.midtrans_error ? 'error' : 'success');
           } else {
             res = await api('/cart/checkout', { method: 'POST', body: Object.assign({ cart_ids: items.map((i) => i.id) }, payload) });
-            if (res.directs && res.directs.length === 1) { window.location.href = 'pembayaran.html?order_id=' + res.directs[0].order_id; return; }
-            if (res.directs && res.directs.length > 1) { toast('Pesanan dibuat! Lihat kode bayar di dashboard.', 'success'); setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200); return; }
+            if (res.directs && res.directs.length === 1) { window.location.href = 'pembayaran.php?order_id=' + res.directs[0].order_id; return; }
+            if (res.directs && res.directs.length > 1) { toast('Pesanan dibuat! Lihat kode bayar di dashboard.', 'success'); setTimeout(() => { window.location.href = 'dashboard.php'; }, 1200); return; }
             if (res.snaps && res.snaps.length) { paySnapChain(res.snaps, res); return; }
             toast(res.midtrans_error || res.message, res.midtrans_error ? 'error' : 'success');
           }
         } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
       });
     } catch (err) {
-      if (String(err.message).includes('401') || String(err.message).includes('Unauthenticated')) { window.location.href = 'login.html'; return; }
+      if (String(err.message).includes('401') || String(err.message).includes('Unauthenticated')) { window.location.href = 'login.php'; return; }
       page.innerHTML = '<p class="service-desc">' + esc(err.message) + '</p>';
     }
   }
   function closeShopModalSafe() { try { closeShopModal(); } catch (e) {} }
 
-  /* ---------- galeri.html: marquee motif + pil tag + grid live (port galeri.php Raka) ----------
+  /* ---------- galeri.php: marquee motif + pil tag + grid live (port galeri.php Raka) ----------
      Marquee dibaca dari /api/motifs (ganti statis), pil dari /api/tags
      (tb_tag_galeri), kartu dari /api/galleries (filosofi+tahun+tag+motif
      ala tb_galeri). Gagal API = biarkan render statis script.js. */
@@ -2214,9 +2214,9 @@
      cukup bukti — validasi lewat /me (auth:sanctum). Dipanggil di boot
      sebelum initNativeShop; kembalikan true bila mengalihkan (boot berhenti). */
   async function guardBelanjaPage() {
-    if (!/belanja\.html$/i.test(window.location.pathname)) return false;
-    if (!store.token) { window.location.replace('login.html?redirect=belanja.html'); return true; }
-    try { await api('/me'); } catch (e) { store.clear(); window.location.replace('login.html?redirect=belanja.html'); return true; }
+    if (!/belanja\.php$/i.test(window.location.pathname)) return false;
+    if (!store.token) { window.location.replace('login.php?redirect=belanja.php'); return true; }
+    try { await api('/me'); } catch (e) { store.clear(); window.location.replace('login.php?redirect=belanja.php'); return true; }
     return false;
   }
 
@@ -2242,7 +2242,7 @@
     initNativeCheckout();
     const seeAll = document.querySelector('.dash-see-all');
     if (seeAll && document.querySelector('.dash-orders-list')) {
-      seeAll.setAttribute('href', 'pesanan.html');
+      seeAll.setAttribute('href', 'pesanan.php');
     }
   });
 

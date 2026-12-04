@@ -31,10 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // 9. Scroll Reveal (Intersection Observer)
   initScrollReveal();
 
-  // 10. Shop Page (belanja.html)
+  // 10. Shop Page (belanja.php)
   initShopPage();
 
-  // 11. Gallery Page (galeri.html)
+  // 11. Gallery Page (galeri.php)
   initGalleryPage();
 });
 
@@ -137,14 +137,14 @@ function initHeaderScroll() {
   handleScroll();
 
   // Active section spy: samakan berdasar id section. Mendukung href '#x',
-  // 'index.html#x', URL penuh '.../#x', plus tautan halaman ('galeri.html'
+  // 'index.php#x', URL penuh '.../#x', plus tautan halaman ('galeri.php'
   // ikut aktif saat section#galeri terlihat).
   function linkTargetsId(link, id) {
     const href = link.getAttribute('href') || '';
     const parts = href.split('#');
     if ((parts[1] || '').split('?')[0] === id) return true;
     const page = parts[0].split('?')[0];
-    const base = page.substring(page.lastIndexOf('/') + 1).replace(/\.html?$/i, '');
+    const base = page.substring(page.lastIndexOf('/') + 1).replace(/\.php$/i, '');
     return base !== '' && base === id;
   }
   const sections = document.querySelectorAll('section[id]');
@@ -321,7 +321,7 @@ function initFormValidation() {
       if (isValid) {
         showToast('Berhasil masuk! Selamat datang di Batik Binar.', 'success');
         setTimeout(() => {
-          window.location.href = 'index.html';
+          window.location.href = 'index.php';
         }, 1200);
       }
     });
@@ -384,7 +384,7 @@ function initFormValidation() {
       if (isValid) {
         showToast('Pendaftaran berhasil! Mengarahkan ke halaman login...', 'success');
         setTimeout(() => {
-          window.location.href = 'login.html';
+          window.location.href = 'login.php';
         }, 1500);
       }
     });
@@ -513,7 +513,7 @@ function initScrollReveal() {
 }
 
 /* ==========================================================================
-   10. SHOP PAGE (belanja.html) - 50 Products
+   10. SHOP PAGE (belanja.php) - 50 Products
    ========================================================================== */
 const SHOP_PRODUCTS = [
   // === KAIN PANJANG (10) ===
@@ -723,7 +723,7 @@ window.openShopDetail = function(productId) {
 };
 
 /* ==========================================================================
-   11. GALLERY PAGE (galeri.html) - Filters & Detail Modal
+   11. GALLERY PAGE (galeri.php) - Filters & Detail Modal
    ========================================================================== */
 const GALLERY_DATA = [
   { title:"Motif Iwak Etong", category:"motif", tag:"Motif Batik", img:"assets/img/pin-1dc76be6.jpg", desc:"Motif ikan etong khas laut Jawa Utara, melambangkan kelimpahan rezeki bahari dan rasa syukur nelayan Dermayon." },
