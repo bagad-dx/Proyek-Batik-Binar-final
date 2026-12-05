@@ -34,9 +34,9 @@ Route::get('/meta', fn () => response()->json([
 ]));
 Route::get('/firebase-config', fn () => response()->json(config('services.firebase')));
 Route::post('/midtrans/callback', [CatalogApiController::class, 'midtransCallback']); // webhook (signature)
-// Jembatan sesi web -> token native (cookie sesi, bukan token): untuk
-// menyelaraskan token basi di localStorage halaman native se-origin.
+// Jembatan sesi web dan token native untuk halaman native se-origin.
 Route::middleware(['web', 'throttle:30,1'])->get('/session-token', [AuthController::class, 'sessionToken']);
+Route::middleware(['web', 'throttle:10,1'])->post('/session-login', [AuthController::class, 'establishNativeSession']);
 
 // Butuh token Sanctum
 Route::middleware('auth:sanctum')->group(function () {

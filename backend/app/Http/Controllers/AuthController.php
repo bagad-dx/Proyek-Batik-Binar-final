@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -297,6 +298,14 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $nativeToken = $request->session()->pull('native_api_token');
+        $nativeAccessToken = \is_string($nativeToken) ? PersonalAccessToken::findToken($nativeToken) : null;
+        if ($nativeAccessToken) {
+            $tokenOwner = $nativeAccessToken->tokenable()->first();
+            if ($tokenOwner instanceof User && $tokenOwner->is($request->user())) {
+                $nativeAccessToken->delete();
+            }
+        }
         // Cabut token web milik sesi ini agar halaman native ikut logout.
         try { $request->user()->tokens()->where('name', 'batik-binar-web')->delete(); } catch (\Throwable $e) {}
         Auth::logout();
@@ -367,19 +376,61 @@ class AuthController extends Controller
     public function sessionToken(Request $request)
     {
         $user = Auth::guard('web')->user();
-        if (! $user) return response()->json(['token' => null, 'user' => null]);
-        // Jangan rotasi token di tiap panggilan: plaintext token web yang
-        // sudah ada tidak bisa dikembalikan (hanya hash-nya yang tersimpan),
-        // dan menghapusnya membuat token yang dipegang browser kedaluwarsa
-        // seketika -> halaman native ke-2 logout sendiri (401). Klien tetap
-        // memakai token yang ditulis layout saat login web; token baru hanya
-        // dibuat bila akun ini belum punya token web sama sekali.
-        if (! $user->tokens()->where('name', 'batik-binar-web')->exists()) {
-            return response()->json([
-                'token' => $user->createToken('batik-binar-web')->plainTextToken,
-                'user' => $user,
-            ]);
+        if (! $user) {
+            return response()->json(['token' => null, 'user' => null, 'csrf_token' => csrf_token()])
+                ->header('Cache-Control', 'no-store, private');
         }
-        return response()->json(['token' => null, 'user' => $user]);
+
+        $token = $request->session()->get('native_api_token');
+        $accessToken = \is_string($token) ? PersonalAccessToken::findToken($token) : null;
+        if (! $accessToken || ! $this->isNativeTokenValidForUser($accessToken, $user)) {
+            $token = $user->createToken('batik-binar-web')->plainTextToken;
+            $request->session()->put('native_api_token', $token);
+        }
+
+        return response()->json([
+            'token' => $token,
+            'user' => $user,
+            'csrf_token' => csrf_token(),
+        ])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function establishNativeSession(Request $request)
+    {
+        $accessToken = PersonalAccessToken::findToken((string) $request->bearerToken());
+        if (! $accessToken) {
+            return response()->json(['message' => 'Sesi API tidak valid.'], 401);
+        }
+        $user = $accessToken->tokenable()->first();
+        if (! ($user instanceof User) || ! $this->isNativeTokenValidForUser($accessToken, $user)) {
+            return response()->json(['message' => 'Sesi API tidak valid.'], 401);
+        }
+        if ($user->isBanned() || ! $user->is_active) {
+            return response()->json(['message' => 'Akun tidak dapat digunakan.'], 403);
+        }
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+        $request->session()->put('show_home_splash', true);
+        $request->session()->put('native_api_token', $request->bearerToken());
+
+        return response()->json(['user' => $user]);
+    }
+
+    private function isNativeTokenValidForUser(PersonalAccessToken $accessToken, User $user): bool
+    {
+        $expiration = config('sanctum.expiration');
+        $createdAt = $accessToken->getAttribute('created_at');
+        if ($expiration && $createdAt instanceof \Illuminate\Support\Carbon && $createdAt->lte(now()->subMinutes($expiration))) {
+            return false;
+        }
+        $expiresAt = $accessToken->getAttribute('expires_at');
+        if ($expiresAt instanceof \Illuminate\Support\Carbon && $expiresAt->isPast()) {
+            return false;
+        }
+
+        $tokenOwner = $accessToken->tokenable()->first();
+
+        return $tokenOwner instanceof User && $tokenOwner->is($user);
     }
 }

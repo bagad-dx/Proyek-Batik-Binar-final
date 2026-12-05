@@ -85,36 +85,76 @@
   }
   const FALLBACK_IMG = 'assets/img/pin-7b7da76e.jpg';
 
-  /* ---------- sesi web (hanya mode gabung; mode pisah pakai token API) ---------- */
-  async function ensureWebSession(email, password) {
+  /* ---------- jembatani token API ke sesi web Laravel ---------- */
+  async function ensureWebSession(token) {
     if (!SAME_ORIGIN) return;
-    try {
-      await fetch(API_BASE + '/sanctum/csrf-cookie', { headers: { Accept: 'application/json' } });
-      const m = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
-      await fetch(API_BASE + '/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json', Accept: 'application/json',
-          'X-XSRF-TOKEN': m ? decodeURIComponent(m[1]) : '',
-        },
-        body: JSON.stringify({ email, password }),
-      });
-    } catch (e) {}
+    const csrfResponse = await fetch(API_BASE + '/api/session-token', {
+      headers: { Accept: 'application/json' }, credentials: 'same-origin',
+    });
+    const csrfData = await csrfResponse.json();
+    if (!csrfResponse.ok || !csrfData.csrf_token) {
+      throw new Error('Gagal menyiapkan sesi keamanan. Muat ulang halaman lalu coba lagi.');
+    }
+
+    const response = await fetch(API_BASE + '/api/session-login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: 'Bearer ' + token,
+        'X-CSRF-TOKEN': csrfData.csrf_token,
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify({}),
+    });
+    let data = null;
+    try { data = await response.json(); } catch (e) {}
+    if (!response.ok) {
+      throw new Error((data && data.message) || 'Sesi akun gagal diselaraskan.');
+    }
   }
 
   async function doLogout() {
-    try { if (store.token) await api('/logout', { method: 'POST' }); } catch (e) {}
-    if (!SAME_ORIGIN) { store.clear(); window.location.href = 'index.php'; return; }
+    if (!SAME_ORIGIN) {
+      try {
+        if (store.token) await api('/logout', { method: 'POST' });
+        store.clear();
+        window.location.href = 'index.php';
+      } catch (e) {
+        toast(e.message || 'Logout gagal.', 'error');
+      }
+      return;
+    }
+
+    let csrfToken = '';
     try {
-      await fetch(API_BASE + '/sanctum/csrf-cookie', { headers: { Accept: 'application/json' } });
-      const m = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
-      await fetch(API_BASE + '/logout', {
-        method: 'POST',
-        headers: { 'X-XSRF-TOKEN': m ? decodeURIComponent(m[1]) : '', Accept: 'application/json' },
+      const sessionResponse = await fetch(API_BASE + '/api/session-token', {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin',
       });
-    } catch (e) {}
-    store.clear();
-    window.location.href = 'index.php';
+      const sessionData = await sessionResponse.json();
+      if (!sessionResponse.ok || !sessionData.csrf_token) {
+        throw new Error('Sesi keamanan tidak tersedia.');
+      }
+      csrfToken = sessionData.csrf_token;
+      if (sessionData.user && sessionData.token) store.save(sessionData.token, sessionData.user);
+
+      if (!sessionData.user && store.token) {
+        try { await api('/logout', { method: 'POST' }); } catch (e) {
+          if (e.status !== 401) throw e;
+        }
+      }
+
+      const response = await fetch(API_BASE + '/logout.php', {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': csrfToken, Accept: 'text/html' },
+        credentials: 'same-origin',
+      });
+      if (!response.ok) throw new Error('Sesi web gagal dihentikan.');
+      store.clear();
+      window.location.href = 'index.php';
+    } catch (e) {
+      toast(e.message || 'Logout gagal.', 'error');
+    }
   }
 
   /* ---------- header: status login ---------- */
@@ -218,8 +258,8 @@
       try {
         const data = await api('/login', { method: 'POST', body: { email, password: passEl.value } });
         store.save(data.token, data.user);
+        await ensureWebSession(data.token);
         markHomeSplashAfterLogin();
-        await ensureWebSession(email, passEl.value);
         toast(afterLoginMessage(data.user), 'success');
         setTimeout(() => { window.location.href = afterLoginRedirect(data.user); }, 900);
       } catch (err) {
@@ -457,8 +497,8 @@
       try {
         const data = await api('/otp/verify', { method: 'POST', body: { email: pending.email, code } });
         store.save(data.token, data.user);
+        await ensureWebSession(data.token);
         markHomeSplashAfterLogin();
-        await ensureWebSession(pending.email, document.getElementById('regPassword').value);
         stopTimers();
         toast('Akun terverifikasi! Selamat datang di Batik Binar.', 'success');
         setTimeout(() => { window.location.href = 'index.php'; }, 1200);
@@ -660,6 +700,7 @@
           const idToken = await cred.user.getIdToken();
           const data = await api('/auth/google', { method: 'POST', body: { idToken } });
           store.save(data.token, data.user);
+          await ensureWebSession(data.token);
           markHomeSplashAfterLogin();
           toast(afterLoginMessage(data.user), 'success');
           setTimeout(() => { window.location.href = afterLoginRedirect(data.user); }, 900);
@@ -2212,10 +2253,7 @@
       if (!r.ok) return;
       const d = await r.json();
       if (!d || !d.user || !d.token) return;
-      const cur = store.user;
-      if (!store.token || !cur || String(cur.id) !== String(d.user.id)) {
-        store.save(d.token, d.user);
-      }
+      store.save(d.token, d.user);
     } catch (e) {}
   }
 
