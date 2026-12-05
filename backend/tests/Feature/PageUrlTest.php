@@ -28,6 +28,14 @@ class PageUrlTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
+    public function test_register_page_has_only_one_login_link(): void
+    {
+        $response = $this->get('/register.php')->assertOk();
+
+        $response->assertSee('Masuk di sini');
+        $this->assertSame(1, substr_count($response->getContent(), 'href="' . route('login') . '"'));
+    }
+
     public function test_static_pages_are_reached_through_php_routes(): void
     {
         $this->get('/galeri.php')->assertOk();
