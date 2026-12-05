@@ -65,6 +65,7 @@ Route::get('/pembayaran.php', fn () => response()->file(resource_path('native-pa
 
 Route::middleware(['auth', 'role:user,admin,superadmin'])->prefix('user')->name('user.')->group(function () {
     Route::get('/dashboard.php', [DashboardController::class, 'user'])->name('dashboard');
+    Route::get('/profile.php', [AuthController::class, 'showProfileWeb'])->name('profile.edit');
     Route::put('/profile.php', [AuthController::class, 'updateProfileWeb'])->name('profile.update');
     Route::post('/profile/avatar.php', [AuthController::class, 'updateAvatarWeb'])->name('profile.avatar');
     Route::get('/katalog.php', [OrderController::class, 'catalog'])->name('catalog');

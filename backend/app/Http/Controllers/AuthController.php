@@ -304,6 +304,11 @@ class AuthController extends Controller
     }
 
     /** Edit data profil via form Blade (user): nama, gmail, telepon, alamat, password opsional. */
+    public function showProfileWeb()
+    {
+        return view('user.profile.edit', ['user' => Auth::user()]);
+    }
+
     public function updateProfileWeb(Request $request)
     {
         $user = Auth::user();
@@ -319,8 +324,8 @@ class AuthController extends Controller
         $user->phone = $data['phone'];
         $user->alamat = $data['alamat'] ?? null;
         if (! empty($data['password'])) $user->password = $data['password'];
-        $user->save();
-        return back()->with('success', 'Profil diperbarui.');
+        $user->saveOrFail();
+        return redirect()->route('user.profile.edit')->with('success', 'Profil diperbarui.');
     }
 
     /** Upload foto profil via form Blade (user). */
@@ -329,12 +334,17 @@ class AuthController extends Controller
         $request->validate(['avatar' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048']);
         $user = Auth::user();
         $old = $user->avatar;
-        $user->avatar = $request->file('avatar')->store('avatars', 'public');
-        $user->save();
+        $path = $request->file('avatar')->store('avatars', 'public');
+        if ($path === false) {
+            return back()->withErrors(['avatar' => 'Foto profil gagal disimpan. Silakan coba lagi.']);
+        }
+
+        $user->avatar = $path;
+        $user->saveOrFail();
         if ($old && ! str_starts_with($old, 'http') && \Illuminate\Support\Facades\Storage::disk('public')->exists($old)) {
             \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
         }
-        return back()->with('success', 'Foto profil diperbarui.');
+        return redirect()->route('user.profile.edit')->with('success', 'Foto profil diperbarui.');
     }
 
     public static function redirectByRole(User $user): string

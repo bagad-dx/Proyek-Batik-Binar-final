@@ -80,7 +80,7 @@
       <div class="dash-profile-header">
         <div class="dash-profile-avatar">
           @if($avatarUrl)<img src="{{ $avatarUrl }}" alt="Foto profil" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
-          @else<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>@endif
+          @else<span style="font-size:1.5rem;font-weight:700;">{{ $inisial }}</span>@endif
         </div>
         <div><h4 class="dash-profile-name">{{ $me->name }}</h4><p class="dash-profile-email">{{ $me->email }}</p></div>
       </div>
@@ -89,20 +89,7 @@
         <div class="dash-profile-row"><span class="dash-profile-label">Bergabung</span><span class="dash-profile-value">{{ $me->created_at ? $me->created_at->translatedFormat('F Y') : '-' }}</span></div>
         <div class="dash-profile-row"><span class="dash-profile-label">Status</span><span class="dash-profile-value dash-member-badge">Member Aktif</span></div>
       </div>
-      <form method="POST" action="{{ route('user.profile.avatar') }}" enctype="multipart/form-data" style="display:flex;gap:8px;margin-top:14px;">@csrf
-        <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required class="form-control" style="flex:1;min-width:0;">
-        <button type="submit" class="btn-pill btn-pill-blue" style="padding:8px 16px;font-size:.8rem;flex:none;"><span>Ganti Foto</span></button>
-      </form>
-      <form method="POST" action="{{ route('user.profile.update') }}" style="margin-top:14px;border-top:1px solid var(--color-border-light);padding-top:14px;">@csrf @method('PUT')
-        <h3 class="dash-section-title" style="margin-bottom:10px;">Edit Profil</h3>
-        <div class="form-group"><label class="form-label">Nama Lengkap</label><div class="input-wrapper"><input type="text" name="name" value="{{ old('name', $me->name) }}" class="form-control" required></div></div>
-        <div class="form-group"><label class="form-label">Gmail</label><div class="input-wrapper"><input type="email" name="email" value="{{ old('email', $me->email) }}" class="form-control" required></div></div>
-        <div class="form-group"><label class="form-label">No HP</label><div class="input-wrapper"><input type="text" name="phone" value="{{ old('phone', $me->phone) }}" class="form-control" required></div></div>
-        <div class="form-group"><label class="form-label">Alamat</label><div class="input-wrapper"><textarea name="alamat" rows="2" class="form-control">{{ old('alamat', $me->alamat) }}</textarea></div></div>
-        <div class="form-group"><label class="form-label">Password Baru (kosongkan bila tak diubah)</label><div class="input-wrapper"><input type="password" name="password" class="form-control" autocomplete="new-password"></div></div>
-        <div class="form-group"><label class="form-label">Konfirmasi Password Baru</label><div class="input-wrapper"><input type="password" name="password_confirmation" class="form-control" autocomplete="new-password"></div></div>
-        <button type="submit" class="btn-pill btn-pill-royal" style="width:100%;justify-content:center;font-size:.88rem;"><span>Simpan Perubahan</span></button>
-      </form>
+      <a href="{{ route('user.profile.edit') }}" class="btn-pill btn-pill-blue" style="width:100%;justify-content:center;margin-top:14px;"><span>Edit Profil</span></a>
     </div>
 
     <div class="dash-section-card">

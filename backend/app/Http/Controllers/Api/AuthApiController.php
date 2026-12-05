@@ -106,8 +106,12 @@ class AuthApiController extends Controller
         $user = $request->user();
         $old = $user->avatar;
         $path = $request->file('avatar')->store('avatars', 'public');
+        if ($path === false) {
+            return response()->json(['message' => 'Foto profil gagal disimpan.'], 500);
+        }
+
         $user->avatar = $path;
-        $user->save();
+        $user->saveOrFail();
         if ($old && ! str_starts_with($old, 'http') && \Illuminate\Support\Facades\Storage::disk('public')->exists($old)) {
             \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
         }
