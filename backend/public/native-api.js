@@ -22,8 +22,15 @@
         localStorage.setItem('binar_user', JSON.stringify(user));
       } catch (e) {}
     },
-    clear() { try { localStorage.removeItem('binar_token'); localStorage.removeItem('binar_user'); } catch (e) {} },
+    clear() {
+      try { localStorage.removeItem('binar_token'); localStorage.removeItem('binar_user'); } catch (e) {}
+      try { sessionStorage.removeItem('binar_show_home_splash'); } catch (e) {}
+    },
   };
+
+  function markHomeSplashAfterLogin() {
+    try { sessionStorage.setItem('binar_show_home_splash', '1'); } catch (e) {}
+  }
 
   /* ---------- basis API (mode hybrid terpisah) ----------
      window.BINAR_API_BASE kosong = mode gabung (backend serve html + api
@@ -211,6 +218,7 @@
       try {
         const data = await api('/login', { method: 'POST', body: { email, password: passEl.value } });
         store.save(data.token, data.user);
+        markHomeSplashAfterLogin();
         await ensureWebSession(email, passEl.value);
         toast(afterLoginMessage(data.user), 'success');
         setTimeout(() => { window.location.href = afterLoginRedirect(data.user); }, 900);
@@ -449,6 +457,7 @@
       try {
         const data = await api('/otp/verify', { method: 'POST', body: { email: pending.email, code } });
         store.save(data.token, data.user);
+        markHomeSplashAfterLogin();
         await ensureWebSession(pending.email, document.getElementById('regPassword').value);
         stopTimers();
         toast('Akun terverifikasi! Selamat datang di Batik Binar.', 'success');
@@ -651,6 +660,7 @@
           const idToken = await cred.user.getIdToken();
           const data = await api('/auth/google', { method: 'POST', body: { idToken } });
           store.save(data.token, data.user);
+          markHomeSplashAfterLogin();
           toast(afterLoginMessage(data.user), 'success');
           setTimeout(() => { window.location.href = afterLoginRedirect(data.user); }, 900);
         } catch (err) {

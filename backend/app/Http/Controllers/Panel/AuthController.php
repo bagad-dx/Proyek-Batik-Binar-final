@@ -37,6 +37,7 @@ class AuthController extends Controller
 
         if ($user && Auth::attempt(['email' => $user->email, 'password' => $cred['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->session()->put('show_home_splash', true);
             $token = Auth::user()->createToken('batik-binar-web')->plainTextToken;
             return redirect()->intended(MainAuthController::redirectByRole(Auth::user()))->with('web_token', $token);
         }

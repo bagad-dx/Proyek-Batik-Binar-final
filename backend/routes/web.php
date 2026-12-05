@@ -23,7 +23,20 @@ Route::get('/', function (Request $request) {
 
     return response()->file(resource_path('native-pages/index.html'));
 });
-Route::get('/index.php', fn () => response()->file(resource_path('native-pages/index.html')))->name('home');
+Route::get('/index.php', function (Request $request) {
+    $path = resource_path('native-pages/index.html');
+    $html = file_get_contents($path);
+    if ($html === false) abort(500, 'Halaman utama tidak dapat dimuat.');
+
+    if ($request->session()->pull('show_home_splash', false)) {
+        $hiddenSplash = '<div class="splash-screen" id="splashScreen" hidden>';
+        $visibleSplash = '<div class="splash-screen" id="splashScreen">';
+        $html = str_replace($hiddenSplash, $visibleSplash, $html, $replacements);
+        if ($replacements !== 1) abort(500, 'Markup splash screen halaman utama tidak ditemukan.');
+    }
+
+    return response($html)->header('Content-Type', 'text/html; charset=UTF-8');
+})->name('home');
 
 Route::get('/koleksi.php', function (Request $request) {
     $q = Motif::where('is_published', true)->latest();

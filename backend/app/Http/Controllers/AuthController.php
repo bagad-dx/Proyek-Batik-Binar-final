@@ -59,6 +59,7 @@ class AuthController extends Controller
 
         if ($user && Auth::attempt(['email' => $user->email, 'password' => $cred['password']], $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->session()->put('show_home_splash', true);
             // Samakan token native (localStorage) dengan sesi web agar halaman
             // native tidak menampilkan akun lama yang masih tersimpan di browser.
             $token = Auth::user()->createToken('batik-binar-web')->plainTextToken;
@@ -230,6 +231,7 @@ class AuthController extends Controller
             session()->forget(['otp_email', 'otp_channel', 'otp_demo_code']);
 
             Auth::login($user);
+            $request->session()->put('show_home_splash', true);
 
             $token = $user->createToken('batik-binar-web')->plainTextToken;
 

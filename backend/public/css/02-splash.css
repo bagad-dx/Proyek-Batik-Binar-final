@@ -21,6 +21,10 @@
   pointer-events: none;
 }
 
+.splash-screen[hidden] {
+  display: none !important;
+}
+
 .splash-ripple-bg {
   position: absolute;
   width: 700px;

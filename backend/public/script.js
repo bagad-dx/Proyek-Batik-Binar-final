@@ -44,8 +44,17 @@ document.addEventListener('DOMContentLoaded', () => {
 function initSplashScreen() {
   const splash = document.getElementById('splashScreen');
   const skipBtn = document.getElementById('splashSkipBtn');
-  
+
   if (!splash) return;
+
+  let showAfterLogin = false;
+  try {
+    showAfterLogin = sessionStorage.getItem('binar_show_home_splash') === '1';
+    if (showAfterLogin) sessionStorage.removeItem('binar_show_home_splash');
+  } catch (e) {}
+
+  if (splash.hidden && !showAfterLogin) return;
+  splash.hidden = false;
 
   const dismissSplash = () => {
     splash.classList.add('hidden');

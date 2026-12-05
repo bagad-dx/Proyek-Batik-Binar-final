@@ -31,6 +31,7 @@ class GoogleAuthController extends Controller
 
         Auth::login($user, true);
         $request->session()->regenerate();
+        $request->session()->put('show_home_splash', true);
 
         return response()->json([
             'redirect_url' => AuthController::redirectByRole($user),
