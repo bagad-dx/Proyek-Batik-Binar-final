@@ -29,6 +29,7 @@
             <select name="status" class="form-control" style="width:auto">@foreach(['pending','diproses','dikirim','selesai','batal'] as $s)<option value="{{ $s }}" @selected($o->status==$s)>{{ $s }}</option>@endforeach</select>
             <button type="submit" class="btn-pill btn-pill-blue" style="padding:6px 14px;font-size:.8rem"><span>Update</span></button>
           </form>
+          <form method="POST" action="{{ route('admin.orders.destroy',$o) }}" style="display:inline" onsubmit="return confirm('Hapus pesanan ini? Stok tidak dikembalikan otomatis bila pesanan masih pending — batalkan dulu bila perlu.')">@csrf @method('DELETE')<button type="submit" class="btn-pill btn-pill-royal" style="padding:6px 14px;font-size:.8rem"><span>Hapus</span></button></form>
         </td>
       </tr>
     @endforeach

@@ -22,6 +22,14 @@
         <td><strong>{{ $c->nama }}</strong><div class="service-meta-text">{{ $c->products_count }} produk</div></td>
         <td>{{ $c->deskripsi }}</td>
         <td style="text-align:center;white-space:nowrap">
+          <details style="display:inline-block;text-align:left;vertical-align:middle;">
+            <summary class="btn-pill btn-pill-blue" style="padding:6px 14px;font-size:.8rem;cursor:pointer;list-style:none;"><span>Edit</span></summary>
+            <form method="POST" action="{{ route('admin.categories.update',$c) }}" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;min-width:200px;">@csrf @method('PUT')
+              <input type="text" name="nama" value="{{ $c->nama }}" class="form-control" required>
+              <input type="text" name="deskripsi" value="{{ $c->deskripsi }}" class="form-control" placeholder="Deskripsi">
+              <button type="submit" class="btn-pill btn-pill-blue" style="padding:6px 14px;font-size:.8rem"><span>Simpan</span></button>
+            </form>
+          </details>
           <form method="POST" action="{{ route('admin.categories.destroy',$c) }}" style="display:inline" onsubmit="return confirm('Hapus?')">@csrf @method('DELETE')<button type="submit" class="btn-pill btn-pill-royal" style="padding:6px 14px;font-size:.8rem"><span>Hapus</span></button></form>
         </td>
       </tr>

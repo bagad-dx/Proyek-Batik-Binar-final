@@ -36,7 +36,9 @@ class AiChatService
         $contents[] = ['role' => 'user', 'parts' => [['text' => mb_substr($message, 0, 1000)]]];
 
         try {
-            $res = Http::timeout(60)->connectTimeout(15)->post(
+            // Timeout pendek agar fallback rule-based cepat mengambil alih
+            // bila Gemini lambat (sebelumnya 60 dtk, pengguna mengira chatbot mati).
+            $res = Http::timeout(10)->connectTimeout(5)->post(
                 "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . urlencode($key),
                 [
                     'system_instruction' => ['parts' => [['text' => $this->systemPrompt()]]],

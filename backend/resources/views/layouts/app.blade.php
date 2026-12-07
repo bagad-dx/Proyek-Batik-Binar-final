@@ -84,6 +84,8 @@
           <li class="nav-mobile-only"><a href="{{ route('user.dashboard') }}" class="nav-link">Dashboard Saya</a></li>
           <li class="nav-mobile-only"><a href="{{ route('user.orders.index') }}" class="nav-link">Pesanan Saya</a></li>
           <li class="nav-mobile-only"><form method="POST" action="{{ route('logout') }}" style="margin:0;width:100%;">@csrf<button type="submit" class="nav-link" style="width:100%;text-align:left;background:none;border:0;cursor:pointer;font:inherit;">Logout</button></form></li>
+          @else
+          <li class="nav-mobile-only"><a href="{{ route('login') }}" class="nav-link">Login</a></li>
           @endauth
         </ul>
       </nav>

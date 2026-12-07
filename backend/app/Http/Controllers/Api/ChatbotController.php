@@ -122,8 +122,8 @@ class ChatbotController extends Controller
     {
         $has = fn (array $keys) => collect($keys)->contains(fn ($k) => str_contains($text, $k));
 
-        // 1. Salam
-        if ($has(['halo', 'hallo', 'hai', 'hi ', ' hi', 'pagi', 'siang', 'sore', 'malam', 'assalamu', 'permisi', 'kak', 'min '])) {
+        // 1. Salam (termasuk kata tunggal "hi"/"min" — pola 'hi ' / ' hi' butuh spasi)
+        if ($has(['halo', 'hallo', 'hai', 'hi ', ' hi', 'pagi', 'siang', 'sore', 'malam', 'assalamu', 'permisi', 'kak', 'min ']) || preg_match('/\b(hi|min)\b/', $text)) {
             return ['Halo! Saya <b>Binar</b>, asisten Batik Binar. Saya bisa bantu info <b>best seller</b>, motif & filosofinya, harga, cara beli, ongkir, dan pembayaran. Mau tanya apa dulu?', []];
         }
 

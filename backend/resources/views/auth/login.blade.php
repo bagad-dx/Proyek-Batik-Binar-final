@@ -29,7 +29,6 @@
       </div>
       <div class="form-options-row">
         <label class="checkbox-label"><input type="checkbox" name="remember"><span>Ingat saya</span></label>
-        <a href="#" class="forgot-link" onclick="showToast('Tautan pemulihan kata sandi telah dikirim ke email simulasi.', 'info'); return false;">Lupa password?</a>
       </div>
       <button type="submit" class="btn-pill btn-pill-royal auth-submit-btn">
         <span>Masuk ke Akun</span>
@@ -41,7 +40,6 @@
         Masuk dengan Google
       </button>
       <p class="auth-switch-text">Belum memiliki akun? <a href="{{ route('register') }}">Daftar sekarang</a></p>
-      <div class="backend-card" style="margin-top:16px;font-size:.8rem;">Akun demo (password: <b>password</b>):<br>superadmin@batikbinar.id • admin@batikbinar.id • user@batikbinar.id</div>
     </form>
   </div>
 </div>

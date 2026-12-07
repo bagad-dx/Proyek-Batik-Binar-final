@@ -2,6 +2,10 @@
    13. RESPONSIVE BREAKPOINTS
    ========================================================================== */
 @media (max-width: 1024px) {
+  /* Nav desktop mulai sempit di lebar tablet — kecilkan padding/gap
+     supaya item (termasuk pill "Belanja") tidak tampak menyatu. */
+  .nav-link { padding: 8px 10px; }
+  .nav-menu { gap: 4px; }
   .hero-container {
     grid-template-columns: 1fr;
     gap: 48px;

@@ -29,7 +29,7 @@ class GoogleAuthController extends Controller
             return response()->json(['message' => $msg], 403);
         }
 
-        Auth::login($user, true);
+        Auth::login($user, false);
         $request->session()->regenerate();
 
         return response()->json([
@@ -95,14 +95,16 @@ class GoogleAuthController extends Controller
             }
         }
         if (! $user) {
-            $base = strtolower(preg_replace('/[^a-z0-9]+/i', '', explode('@', $email)[0])) ?: 'user';
+            // Potong ke maks 30 karakter SEBELUM loop keunikan, supaya username
+            // hasil pemotongan tidak bentrok dengan yang sudah dipakai.
+            $base = substr(strtolower(preg_replace('/[^a-z0-9]+/i', '', explode('@', $email)[0])) ?: 'user', 0, 30);
             $username = $base;
             for ($i = 1; User::where('username', $username)->exists(); $i++) {
-                $username = $base . $i;
+                $username = substr($base, 0, 30 - strlen((string) $i)) . $i;
             }
             $user = User::create([
                 'name' => $claims['name'] ?? $username,
-                'username' => substr($username, 0, 30),
+                'username' => $username,
                 'email' => $email,
                 'password' => Str::random(40), // login hanya via Google
                 'role' => 'user',

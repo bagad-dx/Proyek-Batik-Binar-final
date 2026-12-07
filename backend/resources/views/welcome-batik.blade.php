@@ -71,7 +71,7 @@
       <div class="motif-banner-content reveal"><span class="section-eyebrow-pill">{{ site_content('motif_eyebrow', 'MOTIF IKONIK PAOMAN') }}</span><h2 class="motif-banner-heading">{{ site_content('motif_heading', 'Koleksi Motif Autentik Pesisir Dermayon') }}</h2><p class="motif-banner-desc">{{ site_content('motif_desc') }}</p><div style="display:flex;gap:12px;flex-wrap:wrap;"><a href="{{ route('shop.index') }}" class="btn-pill btn-pill-blue"><span>Belanja Motif Ini</span><div class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></a><a href="{{ route('koleksi.index') }}" class="btn-pill btn-pill-royal"><span>Lihat Semua Koleksi</span><div class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></a></div></div>
       <div class="motif-cards-row reveal">
         @forelse($motifs as $m)
-        <div class="motif-destination-card" onclick="openMotifDetail('{{ addslashes($m->nama) }}','{{ addslashes($m->teknik) }}','{{ $img($m->gambar, asset('assets/bg-homepage.jpg')) }}','{{ addslashes(\Illuminate\Support\Str::limit($m->filosofi,180)) }}')">
+        <div class="motif-destination-card" onclick="openMotifDetail(@js($m->nama), @js($m->teknik), @js($img($m->gambar, asset('assets/bg-homepage.jpg'))), @js(\Illuminate\Support\Str::limit($m->filosofi,180)))">
           <img src="{{ $img($m->gambar, asset('assets/bg-homepage.jpg')) }}" alt="{{ $m->nama }}" class="motif-card-bg-img">
           <div class="motif-card-content"><span class="motif-location-tag">{{ $m->asal }}</span><h3 class="motif-card-title">{{ $m->nama }}</h3><div class="motif-card-bottom-row"><span class="motif-duration-badge">{{ $m->teknik }} • {{ $m->lama_pengerjaan }}</span><div class="btn-circle-arrow" style="width:32px;height:32px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></div></div>
         </div>
@@ -88,7 +88,7 @@
       <div class="services-header reveal"><span class="section-eyebrow-pill">{{ site_content('galeri_eyebrow', 'GALERI WASATRA') }}</span><h2 class="section-main-heading">{{ site_content('galeri_heading', 'Harmoni Tradisi & Gaya Hidup Modern') }}</h2><p style="color:var(--color-text-muted);font-size:1.05rem;">{{ site_content('galeri_desc') }}</p></div>
       <div class="gallery-grid-modern reveal">
         @forelse($galleries as $g)
-        <div class="gallery-modern-card" onclick="openMotifDetail('{{ addslashes($g->judul) }}','{{ addslashes($g->kategori) }}','{{ $img($g->gambar, asset('assets/bg-homepage.jpg')) }}','{{ addslashes(\Illuminate\Support\Str::limit($g->deskripsi,180)) }}')">
+        <div class="gallery-modern-card" onclick="openMotifDetail(@js($g->judul), @js($g->kategori), @js($img($g->gambar, asset('assets/bg-homepage.jpg'))), @js(\Illuminate\Support\Str::limit($g->deskripsi,180)))">
           <img src="{{ $img($g->gambar, asset('assets/bg-homepage.jpg')) }}" alt="{{ $g->judul }}">
           <div class="gallery-modern-overlay"><span class="gallery-modern-tag">{{ $g->kategori }}</span><h4 class="gallery-modern-title">{{ $g->judul }}</h4></div>
         </div>

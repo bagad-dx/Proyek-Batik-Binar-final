@@ -1,6 +1,7 @@
 @extends('layouts.panel')
 @section('title', 'Kelola Motif')
 @section('content')
+@php $img = fn($path, $fb) => $path ? (str_starts_with($path,'http') ? $path : asset('storage/'.$path)) : $fb; @endphp
 <div class="services-header">
   <span class="section-eyebrow-pill">Admin &bull; Koleksi</span>
   <h2 class="section-main-heading">Motif / Koleksi</h2>
@@ -10,10 +11,11 @@
 </div>
 <div class="backend-card" style="overflow-x:auto">
   <table class="backend-table">
-    <thead><tr><th>Nama</th><th>Asal</th><th>Teknik</th><th>Aksi</th></tr></thead>
+    <thead><tr><th>Gambar</th><th>Nama</th><th>Asal</th><th>Teknik</th><th>Aksi</th></tr></thead>
     <tbody>
-    @foreach($motifs as $m)
+    @forelse($motifs as $m)
       <tr>
+        <td><img src="{{ $img($m->gambar, asset('assets/bg-homepage.jpg')) }}" alt="{{ $m->nama }}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;"></td>
         <td><strong>{{ $m->nama }}</strong><div class="service-meta-text">{{ $m->lama_pengerjaan }}</div></td>
         <td>{{ $m->asal }}</td>
         <td>{{ $m->teknik }}</td>
@@ -22,7 +24,9 @@
           <form method="POST" action="{{ route('admin.motifs.destroy',$m) }}" style="display:inline" onsubmit="return confirm('Hapus?')">@csrf @method('DELETE')<button type="submit" class="btn-pill btn-pill-royal" style="padding:6px 14px;font-size:.8rem"><span>Hapus</span></button></form>
         </td>
       </tr>
-    @endforeach
+    @empty
+      <tr><td colspan="5" style="text-align:center;">Belum ada motif. Klik "+ Tambah Motif" untuk menambah.</td></tr>
+    @endforelse
     </tbody>
   </table>
 </div>

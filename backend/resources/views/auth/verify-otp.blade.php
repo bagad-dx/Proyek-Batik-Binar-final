@@ -31,7 +31,7 @@
           </label>
         </div>
       </div>
-      <button type="submit" class="btn-pill btn-pill-blue" id="resendBtn" style="width:100%;justify-content:center;padding:12px;" @if($cooldown > 0) disabled @endif><span id="resendLabel">{{ $cooldown > 0 ? "Kirim ulang dalam {$cooldown}s" : 'Kirim Ulang Kode' }}</span></button>
+      <button type="submit" class="btn-pill btn-pill-blue" id="resendBtn" style="width:100%;justify-content:center;padding:12px;" @if($cooldown > 0 || ! $emailReady) disabled @endif><span id="resendLabel">{{ $cooldown > 0 ? "Kirim ulang dalam {$cooldown}s" : 'Kirim Ulang Kode' }}</span></button>
     </form>
     <p class="auth-switch-text">Salah email/nomor? <a href="{{ route('register') }}">Ulangi pendaftaran</a></p>
   </div>

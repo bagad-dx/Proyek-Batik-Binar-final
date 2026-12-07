@@ -14,8 +14,14 @@ use App\Models\Motif;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
-// Homepage NATIVE (file statis, sama persis folder FrontEnd/PROYEK)
-Route::get('/', fn () => response()->file(public_path('index.html')))->name('home');
+// Homepage Blade (DB-driven) — motif & galeri yang dikelola admin tampil di beranda.
+// Sebelumnya file statis index.html dengan kartu hardcode, sehingga perubahan
+// admin di panel tidak pernah terlihat di beranda.
+Route::get('/', function () {
+    $motifs = Motif::where('is_published', true)->latest()->take(6)->get();
+    $galleries = Gallery::where('is_published', true)->latest()->take(8)->get();
+    return view('welcome-batik', compact('motifs', 'galleries'));
+})->name('home');
 
 // Koleksi motif lengkap (publik)
 Route::get('/koleksi', function (\Illuminate\Http\Request $request) {

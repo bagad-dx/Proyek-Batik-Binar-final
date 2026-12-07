@@ -1,6 +1,7 @@
 @extends('layouts.panel')
 @section('title', 'Kelola Produk')
 @section('content')
+@php $img = fn($path, $fb) => $path ? (str_starts_with($path,'http') ? $path : asset('storage/'.$path)) : $fb; @endphp
 <div class="services-header">
   <span class="section-eyebrow-pill">Admin &bull; Jual Beli</span>
   <h2 class="section-main-heading">Produk Jual Beli</h2>
@@ -18,10 +19,11 @@
 </div>
 <div class="backend-card" style="overflow-x:auto">
   <table class="backend-table">
-    <thead><tr><th>Nama</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr></thead>
+    <thead><tr><th>Gambar</th><th>Nama</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr></thead>
     <tbody>
-    @foreach($products as $p)
+    @forelse($products as $p)
       <tr>
+        <td><img src="{{ $img($p->gambar, 'https://i.pinimg.com/1200x/7b/7d/a7/7b7da76e1d305f43cf9ddda3e83f8bc3.jpg') }}" alt="{{ $p->nama }}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;"></td>
         <td><strong>{{ $p->nama }}</strong><div class="service-meta-text">{{ $p->category->nama ?? '-' }} &bull; {{ $p->motif }}</div></td>
         <td>Rp {{ number_format($p->harga,0,',','.') }}</td>
         <td style="text-align:center">{{ $p->stok }}</td>
@@ -31,7 +33,9 @@
           <form method="POST" action="{{ route('admin.products.destroy',$p) }}" style="display:inline" onsubmit="return confirm('Hapus?')">@csrf @method('DELETE')<button type="submit" class="btn-pill btn-pill-royal" style="padding:6px 14px;font-size:.8rem"><span>Hapus</span></button></form>
         </td>
       </tr>
-    @endforeach
+    @empty
+      <tr><td colspan="6" style="text-align:center;">Belum ada produk. Klik "+ Tambah Produk" untuk menambah.</td></tr>
+    @endforelse
     </tbody>
   </table>
 </div>

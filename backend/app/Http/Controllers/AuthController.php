@@ -199,6 +199,11 @@ class AuthController extends Controller
                 session()->forget('otp_email');
                 return redirect()->route('login')->with('success', 'Email ini sudah terdaftar. Silakan masuk.');
             }
+            if (User::where('username', $pending->username)->exists()) {
+                $pending->delete();
+                session()->forget('otp_email');
+                return redirect()->route('register')->with('error', 'Username sudah dipakai orang lain. Silakan daftar dengan username lain.');
+            }
             if (! Hash::check($request->code, $pending->code_hash)) {
                 $pending->increment('attempts');
                 $sisa = OtpVerification::MAX_ATTEMPTS - $pending->fresh()->attempts;
@@ -260,7 +265,6 @@ class AuthController extends Controller
         $pending->update([
             'channel' => $channel,
             'code_hash' => Hash::make($code),
-            'attempts' => 0,
             'expires_at' => now()->addMinutes(OtpVerification::TTL_MINUTES),
             'last_sent_at' => now(),
         ]);
@@ -274,8 +278,10 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        // Cabut token web milik sesi ini agar halaman native ikut logout.
-        try { $request->user()->tokens()->where('name', 'batik-binar-web')->delete(); } catch (\Throwable $e) {}
+        // Cabut SEMUA token user (web + native + Google) agar tidak ada token
+        // tersisa yang membuat pengguna tampak masih login — token native
+        // dipulihkan dari sesi web oleh healTokenFromSession di halaman statis.
+        try { $request->user()->tokens()->delete(); } catch (\Throwable $e) {}
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

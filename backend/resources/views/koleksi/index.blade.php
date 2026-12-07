@@ -15,7 +15,7 @@
 </div>
 <div class="motif-cards-row">
   @forelse($motifs as $m)
-  <div class="motif-destination-card" onclick="openMotifDetail('{{ addslashes($m->nama) }}','{{ addslashes($m->teknik) }}','{{ $img($m->gambar, asset('assets/bg-homepage.jpg')) }}','{{ addslashes(\Illuminate\Support\Str::limit($m->filosofi,180)) }}')">
+  <div class="motif-destination-card" onclick="openMotifDetail(@js($m->nama), @js($m->teknik), @js($img($m->gambar, asset('assets/bg-homepage.jpg'))), @js(\Illuminate\Support\Str::limit($m->filosofi,180)))">
     <img src="{{ $img($m->gambar, asset('assets/bg-homepage.jpg')) }}" alt="{{ $m->nama }}" class="motif-card-bg-img">
     <div class="motif-card-content"><span class="motif-location-tag">{{ $m->asal }}</span><h3 class="motif-card-title">{{ $m->nama }}</h3><div class="motif-card-bottom-row"><span class="motif-duration-badge">{{ $m->teknik }} • {{ $m->lama_pengerjaan }}</span><div class="btn-circle-arrow" style="width:32px;height:32px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></div></div>
   </div>
