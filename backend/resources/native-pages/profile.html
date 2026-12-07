@@ -14,25 +14,16 @@
   <meta name="twitter:title" content="Profil Batik Binar - Warisan Batik Pesisir Indramayu">
   <meta name="twitter:description" content="Profil lengkap Batik Binar. Sejarah, visi misi, dan kisah pengrajin batik khas Paoman, Indramayu.">
   <meta name="twitter:image" content="assets/og-batik-binar.jpg">
-    <link rel="stylesheet" href="css/01-base.css">
-  <link rel="stylesheet" href="css/03-header.css">
-  <link rel="stylesheet" href="css/04-buttons.css">
-  <link rel="stylesheet" href="css/05-home.css">
-  <link rel="stylesheet" href="css/06-footer.css">
-  <link rel="stylesheet" href="css/08-components.css">
-  <link rel="stylesheet" href="css/13-profile.css">
-  <link rel="stylesheet" href="css/14-animations.css">
-  <link rel="stylesheet" href="css/15-responsive.css">
+  <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="assets/logo-batik-binar.png">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
   <!-- header dan navbar -->
   <header class="site-header scrolled" id="siteHeader">
     <div class="container nav-container">
-      <a href="index.php" class="brand-logo">
-        <img src="assets/logo-batik-binar.png" width="682" height="1024" alt="Batik Binar" class="brand-logo-img">
+      <a href="index.php" class="brand-logo" aria-label="Beranda Batik Binar">
+        <img src="assets/logo-batik-binar.png" alt="Batik Binar" class="brand-logo-img">
         <div class="brand-logo-text">
           <span class="brand-name">BATIK BINAR</span>
           <span class="brand-tag">Dermayon Heritage</span>
@@ -51,7 +42,47 @@
         </ul>
       </nav>
 
-      <div class="nav-actions">
+      <!-- Right Action Buttons -->
+      <div class="nav-actions" id="navActions">
+        <!-- belanja Icon -->
+        <a href="belanja.php" class="nav-icon-btn" aria-label="Keranjang Belanja" title="Keranjang Belanja">
+        <svg width="20" height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"></circle>
+        <circle cx="20" cy="21" r="1"></circle>
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </a>
+
+        <!-- User Avatar & Name -->
+        <a href="dashboard.php" class="nav-user-profile" aria-label="Profil Pengguna">
+          <div class="nav-icon-btn" style="background-color: var(--color-accent); color: white; flex-shrink: 0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div class="nav-user-info">
+            <span class="nav-user-name">Bagas</span>
+            <span class="nav-user-role">Akfareza</span>
+          </div>
+        </a>
+
+        <!-- Logout Button -->
+        <a href="login.php" class="btn-pill btn-pill-blue btn-logout" style="padding: 8px 18px; font-size: 0.88rem;" onclick="return confirm('Yakin ingin keluar?');">
+          <span>Logout</span>
+        </a>
+      </div>
+
+      <!-- Guest Actions (shown when not logged in) -->
+      <div class="nav-actions nav-actions-guest" id="navActionsGuest" style="display: none;">
         <a href="dashboard.php" class="nav-icon-btn" aria-label="Dashboard" style="background-color: var(--color-accent); color: white;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -69,6 +100,7 @@
         </a>
       </div>
 
+      <!-- Mobile Hamburger Toggle -->
       <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Buka menu navigasi" type="button">
         <span></span><span></span><span></span>
       </button>
@@ -77,7 +109,7 @@
 
   <div class="mobile-backdrop" id="mobileBackdrop"></div>
 
-  <main id="main-content">
+  <main>
     <!-- Profile Hero Banner -->
     <section class="profile-hero-section">
       <div class="container">
@@ -98,13 +130,13 @@
             <div class="about-brush-splash-bottom"></div>
             <div class="about-collage-grid">
               <div class="collage-item collage-item-top">
-                <img loading="lazy" decoding="async" src="assets/img/pin-813a9043.jpg" width="1200" height="1200" alt="Pembatik Paoman">
+                <img src="https://images.openai.com/static-rsc-4/IQxbZQGzymEDYiyyZ_zTINB_YcdNVk4hUXs02A7TEaOqMRAQUbYXB5eHS2B2MPj1nzm6UIWl4VK1MSodGqM5gvg3rjdtVYka-6PyZjt0mnrU3z0XbcRcGV_324WF0zdiQA4i6LE6muxXYIsYUdFo3XGr6XmI0jUGIoTUEyNSR8Aze_2z1Il8CUOYcgi8XP6K?purpose=fullsize" alt="Pembatik Paoman">
               </div>
               <div class="collage-item collage-item-bottom-1">
-                <img loading="lazy" decoding="async" src="assets/img/pin-409fafab.jpg" width="1200" height="800" alt="Detail Canting">
+                <img src="https://i.pinimg.com/1200x/40/9f/af/409fafab21f085588a2c6cb3c254c245.jpg" alt="Detail Canting">
               </div>
               <div class="collage-item collage-item-bottom-2">
-                <img loading="lazy" decoding="async" src="assets/img/pin-b4def898.jpg" width="735" height="490" alt="Kain Batik">
+                <img src="https://images.openai.com/static-rsc-4/904fLVdBwfXQo5wlKHob5lz6topRoMH0IianITd2aqVnm5k0CNYxKq793mfzZstTcd9ni5VD9-sy8m7ceh5GbJ-IQWgnhawWxgoPLWBCKiHDdYVW5qFrgGYRgSi8pj5Wf52ogpxW6ABgRUk7WTZM9dEWPoIjPBR9PrB69KDxxkSv9-OBUiMBWjDcXZS5h3yp?purpose=fullsize" alt="Kain Batik">
               </div>
             </div>
           </div>
@@ -113,13 +145,13 @@
             <span class="section-eyebrow-pill">SEJARAH KAMI</span>
             <h2 class="section-main-heading">Perjalanan Batik Binar Dari Paoman</h2>
             <p class="about-narrative">
-              <strong>Batik Binar</strong> lahir dari semangat melestarikan warisan budaya batik pesisir Indramayu yang mulai tergerus zaman. Bermula dari Sentra Batik Paoman, kampung batik tertua di Indramayu, kami memulai perjalanan untuk menghidupkan kembali kejayaan batik Dermayon.
+              <strong>Batik Binar</strong> merupakan bagian dari perjalanan panjang kerajinan batik di Paoman, Kabupaten Indramayu, Jawa Barat. Berada di lingkungan sentra batik yang dikenal sebagai salah satu pusat kerajinan Batik Dermayon, Batik Binar turut memperkenalkan keindahan dan keunikan batik khas pesisir kepada masyarakat luas.
             </p>
             <p class="about-narrative">
-              Sejak awal berdiri, Batik Binar berkomitmen mempertahankan teknik <em>Complongan</em>, teknik penusukan ribuan jarum mikro yang hanya ditemukan di Indramayu. Teknik langka ini menghasilkan efek rintik magis yang menjadi identitas unik batik Dermayon dan membedakannya dari batik daerah lain di Nusantara.
+              Perjalanan usaha Batik Bintang Arut berkaitan dengan usaha batik keluarga yang sebelumnya dikenal dengan nama Batik Sekar Niem. Usaha ini kemudian dikelola oleh Muchayatun dan berkembang dengan nama Batik Bintang Arut sejak tahun 2008. Berbekal keterampilan membatik yang diwariskan, usaha ini terus mengembangkan produksi batik tulis, batik cap, serta berbagai olahan kain batik.
             </p>
             <p class="about-narrative">
-              Kini, Batik Binar tidak hanya memproduksi kain batik tradisional, tetapi juga menghadirkan koleksi busana modern, aksesoris, dan produk lifestyle yang mengintegrasikan motif-motif bahari khas pesisir Pantura ke dalam desain kontemporer.
+              Salah satu kekayaan budaya yang menjadi identitas batik Indramayu adalah teknik Complongan. Teknik ini dilakukan dengan melubangi kain menggunakan alat khusus yang memiliki susunan jarum sehingga menghasilkan titik-titik kecil yang menjadi ciri khas Batik Dermayon. Proses tersebut membutuhkan ketelitian, kesabaran, dan keterampilan dari para pengrajin.
             </p>
           </div>
         </div>
@@ -142,7 +174,7 @@
           <div style="background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary)); border-radius: var(--radius-lg); padding: 40px 36px; color: white; box-shadow: var(--shadow-lg);">
             <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; letter-spacing: 0.05em;">VISI KAMI</h3>
             <p style="font-size: 1.15rem; line-height: 1.7; opacity: 0.95;">
-              "Menjadi pelopor pelestarian dan inovasi batik pesisir Indramayu yang dikenal secara nasional dan internasional, serta menjadi kebanggaan masyarakat Dermayon."
+              "Menjadi usaha batik unggulan yang melestarikan warisan budaya Batik Dermayon, mengembangkan kreativitas pengrajin lokal, serta memperkenalkan keunikan batik Indramayu kepada masyarakat luas."
             </p>
           </div>
         </div>
@@ -151,11 +183,11 @@
         <div class="services-grid-3">
           <div class="service-card reveal">
             <div class="service-img-box">
-              <img loading="lazy" decoding="async" src="assets/img/pin-953ddeb8.jpg" width="1000" height="1500" alt="Pelestarian Budaya">
+              <img src="https://images.openai.com/static-rsc-4/61dChf9JjxMayK1TQUGCPnYLduYqGrAaD9OWlGlB5PDmRCTqD50Fk2vSnCLq_o1vOC2C3gpG0xTyw8XXKp0ey6atT7ZtKmAj5wsBB0WALahtddRr5LU0K_y82fVfR_HnNjEX1tnUs1pw7kik_2bNrtj0BuSOX7iSs9-BUZH8YccLgmnqcvaFWFB8PKSzO50D?purpose=fullsize" alt="Pelestarian Budaya">
             </div>
             <div class="service-body">
-              <h3 class="service-title">Pelestarian Tradisi</h3>
-              <p class="service-desc">Menjaga dan mewariskan teknik batik tulis, canting, dan complongan khas Paoman kepada generasi muda melalui pelatihan dan edukasi berkala.</p>
+              <h3 class="service-title">Melestarikan budaya batik</h3>
+              <p class="service-desc">Menjaga dan melestarikan motif serta teknik batik khas Indramayu agar tetap dikenal dan diwariskan kepada generasi mendatang.</p>
               <div class="service-footer">
                 <span class="service-meta-text">Misi 1</span>
               </div>
@@ -164,11 +196,11 @@
 
           <div class="service-card reveal">
             <div class="service-img-box">
-              <img loading="lazy" decoding="async" src="assets/img/pin-1da9a95d.jpg" width="564" height="846" alt="Inovasi Modern">
+              <img src="https://images.openai.com/static-rsc-4/mSbsp__Hngt1IXqh4iLz1qruIRxEwIyXbxki9qoznuy0Hj4iTGSgewaYs__D3LypbthvXVc0-TzPRquwORs0WddJycpK4MKQWE9rh43jlpWuhFtGPG9zVEMW5EvSbHm9AC_NugYbCWxgkHJvDE_Ht4HIMD0PCZIvHNkYX_u-alWMi05PkilDCL7O7dwuOiCj?purpose=fullsize" alt="Inovasi Modern">
             </div>
             <div class="service-body">
-              <h3 class="service-title">Inovasi Desain Modern</h3>
-              <p class="service-desc">Menghadirkan produk batik dengan sentuhan desain kontemporer yang relevan dengan gaya hidup masa kini tanpa menghilangkan esensi tradisi.</p>
+              <h3 class="service-title">Menjaga kualitas produk</h3>
+              <p class="service-desc">Mengutamakan ketelitian dalam setiap proses pembuatan batik untuk menghasilkan produk yang berkualitas, indah, dan memiliki ciri khas tersendiri.</p>
               <div class="service-footer">
                 <span class="service-meta-text">Misi 2</span>
               </div>
@@ -177,11 +209,11 @@
 
           <div class="service-card reveal">
             <div class="service-img-box">
-              <img loading="lazy" decoding="async" src="assets/img/pin-813a9043.jpg" width="1200" height="1200" alt="Pemberdayaan Pengrajin">
+              <img src="https://images.openai.com/static-rsc-4/2mEjCGS0miGDrzyPfmw9UTBSswkiujPMwbbbIVJ3vZAZHACGnKvNHkw-Wf2jhqsa1KU_EspJUcSJGOKrACP6k26MlRv8g34B0FgoayHpHkeVDD3do-zJLwbTY_6bs5HDvOtwEbr_DIMn-fz1QKZwBInvtih1Ybg3qdoUbbcEz-vgZHcgMOaombPlvsLSPtpf?purpose=fullsize" alt="Pemberdayaan Pengrajin">
             </div>
             <div class="service-body">
-              <h3 class="service-title">Pemberdayaan Pengrajin</h3>
-              <p class="service-desc">Meningkatkan kesejahteraan para pembatik Paoman dengan memberikan upah layak, fasilitas kerja yang nyaman, dan akses pasar yang lebih luas.</p>
+              <h3 class="service-title">Memberdayakan masyarakat</h3>
+              <p class="service-desc">Mendukung keterampilan dan kreativitas masyarakat sekitar serta membuka peluang ekonomi melalui kegiatan produksi batik.</p>
               <div class="service-footer">
                 <span class="service-meta-text">Misi 3</span>
               </div>
@@ -193,11 +225,11 @@
         <div class="services-grid-3" style="margin-top: 24px;">
           <div class="service-card reveal">
             <div class="service-img-box">
-              <img loading="lazy" decoding="async" src="assets/img/pin-392b39f3.jpg" width="736" height="1349" alt="Pewarnaan Alami">
+              <img src="https://images.openai.com/static-rsc-4/z330WnQf99J42oUXUR3JUzVY0TbX2EBCOAbeG6uwCwpVxq8tzi1fg6ItS6EARkLTa10vckK6bh6_LhRhfO6mqU4cxI-5q0JLSjTC-pDBcUIe8OT9krtUZ7NydyGP72oqY-wZFmpNv2NwAWj7FHQXjtC6y-TwfBxTvS2r13lkdSgj41aSo2wp7zDl1kmED28r?purpose=fullsize" alt="Pewarnaan Alami">
             </div>
             <div class="service-body">
-              <h3 class="service-title">Ramah Lingkungan</h3>
-              <p class="service-desc">Menggunakan pewarna alami dari ekstrak kayu mahoni, daun mangga, dan bahan organik lokal untuk mendukung keberlanjutan lingkungan.</p>
+              <h3 class="service-title">Mengembangkan inovasi produk</h3>
+              <p class="service-desc">Menghadirkan berbagai kreasi batik melalui perpaduan motif tradisional dan desain modern agar tetap menarik mengikuti perkembangan zaman.</p>
               <div class="service-footer">
                 <span class="service-meta-text">Misi 4</span>
               </div>
@@ -206,11 +238,11 @@
 
           <div class="service-card reveal">
             <div class="service-img-box">
-              <img loading="lazy" decoding="async" src="assets/img/pin-813a9043.jpg" width="1200" height="1200" alt="Edukasi Batik">
+              <img src="https://images.openai.com/static-rsc-4/6YHLooU-s5ZaujS9Mxw6vz7U5FXE3b3OZrtpasL8xAZL7u_oEPhkR_lSxRQ3blMAlz_UP7MELKYd0ouDjjcYRQSms6LutFSs_-ffloIlcd4yotvgfrjJnBDnJPpiG0ESK4xmo8wbBBUMu9szBjhD2N1HbQOG11CHIgwrjFBVJGpo3HhxBoIDkaJBGP3ltSQH?purpose=fullsize" alt="Edukasi Batik">
             </div>
             <div class="service-body">
-              <h3 class="service-title">Edukasi & Workshop</h3>
-              <p class="service-desc">Menyelenggarakan workshop membatik dan tur edukasi ke sentra Paoman bagi masyarakat umum, pelajar, dan wisatawan.</p>
+              <h3 class="service-title">Memperluas pemasaran</h3>
+              <p class="service-desc">Memperkenalkan produk Batik Dermayon kepada masyarakat yang lebih luas melalui pemanfaatan teknologi dan berbagai media pemasaran.</p>
               <div class="service-footer">
                 <span class="service-meta-text">Misi 5</span>
               </div>
@@ -219,11 +251,11 @@
 
           <div class="service-card reveal">
             <div class="service-img-box">
-              <img loading="lazy" decoding="async" src="assets/img/pin-7b7da76e.jpg" width="1200" height="1799" alt="Ekspansi Pasar">
+              <img src="https://images.openai.com/static-rsc-4/1I_r1lRMs2SCBexy3-LRYuBlWt4sPKXVP5gG1meHSAdOR-F6yuMIlD2CoN95cL4kj2R2RBA-jJ9kXZQyCxqYX732VfTnMIEn47yv97cntzoHitehiECJEGhuT9vySnGFjEVmSpV5Sq1x0FabYLUsfPaae_-CVTFRCT1hQE3gfifYECd2EauFTC50bX5nAMuD?purpose=fullsize" alt="Ekspansi Pasar">
             </div>
             <div class="service-body">
-              <h3 class="service-title">Ekspansi Pasar Digital</h3>
-              <p class="service-desc">Memanfaatkan platform digital dan e-commerce untuk memperkenalkan batik Indramayu ke pasar nasional dan mancanegara.</p>
+              <h3 class="service-title">Mengenalkan budaya kepada generasi muda</h3>
+              <p class="service-desc">Menumbuhkan rasa cinta terhadap budaya batik melalui pengenalan proses pembuatan, sejarah, dan keunikan Batik Dermayon kepada generasi muda.</p>
               <div class="service-footer">
                 <span class="service-meta-text">Misi 6</span>
               </div>
@@ -248,36 +280,36 @@
           <!-- Artisan 1 -->
           <div class="reveal" style="text-align: center;">
             <div style="width: 180px; height: 180px; border-radius: 50%; overflow: hidden; margin: 0 auto 20px; border: 4px solid var(--color-primary); box-shadow: var(--shadow-md);">
-              <img loading="lazy" decoding="async" src="assets/img/pin-813a9043.jpg" width="1200" height="1200" alt="Ibu Siti Romlah" style="width: 100%; height: 100%; object-fit: cover;">
+              <img src="https://foto.kontan.co.id/uPnWgcELtYPL9T5zc-AfeNgS_fQ=/smart/2013/01/02/302386599p.jpg" alt="Ibu Muchayatun" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
-            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--color-dark); margin-bottom: 4px;">Ibu Siti Romlah</h3>
-            <span style="font-size: 0.88rem; color: var(--color-accent); font-weight: 600;">Maestro Canting Tulis</span>
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--color-dark); margin-bottom: 4px;">Ibu Muchayatun</h3>
+            <span style="font-size: 0.88rem; color: var(--color-accent); font-weight: 600;">Pengelola Binar sejak 2008.</span>
             <p style="font-size: 0.92rem; color: var(--color-text-muted); margin-top: 12px; line-height: 1.6; max-width: 280px; margin-left: auto; margin-right: auto;">
-              Lebih dari 30 tahun mengabdi dalam dunia batik tulis. Ahli dalam membuat motif Iwak Etong dan Kapal Kandas dengan ketelitian tinggi.
+              Pendiri sekaligus pengelola Batik Bintang Arut sejak tahun 2008 yang berperan dalam mengembangkan usaha batik keluarga dan melestarikan batik khas Indramayu.
             </p>
           </div>
 
           <!-- Artisan 2 -->
           <div class="reveal" style="text-align: center;">
             <div style="width: 180px; height: 180px; border-radius: 50%; overflow: hidden; margin: 0 auto 20px; border: 4px solid var(--color-primary); box-shadow: var(--shadow-md);">
-              <img loading="lazy" decoding="async" src="assets/img/pin-b4def898.jpg" width="735" height="490" alt="Ibu Kartini" style="width: 100%; height: 100%; object-fit: cover;">
+              <img src="https://media.istockphoto.com/id/1142192548/id/vektor/profil-avatar-manusia-siluet-wajah-laki-laki-atau-ikon-terisolasi-pada-latar-belakang-putih.jpg?s=612x612&w=0&k=20&c=f0FejFXQxPmDCZCmiBcorf59Oc3kKP--LztQDW_ThX8=" alt="bapak edy" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
-            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--color-dark); margin-bottom: 4px;">Ibu Kartini</h3>
-            <span style="font-size: 0.88rem; color: var(--color-accent); font-weight: 600;">Spesialis Complongan</span>
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--color-dark); margin-bottom: 4px;">Bapak Edy Handoko</h3>
+            <span style="font-size: 0.88rem; color: var(--color-accent); font-weight: 600;">Penerus usaha Batik Bintang Arut.</span>
             <p style="font-size: 0.92rem; color: var(--color-text-muted); margin-top: 12px; line-height: 1.6; max-width: 280px; margin-left: auto; margin-right: auto;">
-              Penjaga teknik Complongan jarum yang hampir punah. Keahliannya dalam menusuk ribuan jarum mikro menciptakan rintik sempurna.
+              Penerus usaha Batik Bintang Arut yang melanjutkan pengelolaan usaha keluarga agar batik khas Indramayu tetap berkembang dan dikenal masyarakat.
             </p>
           </div>
 
           <!-- Artisan 3 -->
           <div class="reveal" style="text-align: center;">
             <div style="width: 180px; height: 180px; border-radius: 50%; overflow: hidden; margin: 0 auto 20px; border: 4px solid var(--color-primary); box-shadow: var(--shadow-md);">
-              <img loading="lazy" decoding="async" src="assets/img/pin-409fafab.jpg" width="1200" height="800" alt="Bapak Suryana" style="width: 100%; height: 100%; object-fit: cover;">
+              <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiTuUtziLAnfvTgH2yOLD67rqw71vOtFVX1gHHs880GKJP0r57zSC2fSoIur5f8yB8ji5gjvLXrTTjBplrpEGIjzWRyoETLpyXak6uyLFIe7h8esqVjCsMIrMQAR6HefvZGRcQbwsL5/s320/founding.jpg" alt="Ibu Hj siti" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
-            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--color-dark); margin-bottom: 4px;">Bapak Suryana</h3>
-            <span style="font-size: 0.88rem; color: var(--color-accent); font-weight: 600;">Ahli Pewarnaan Alami</span>
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--color-dark); margin-bottom: 4px;">Ibu Hj. Siti Ruminah Sudiono</h3>
+            <span style="font-size: 0.88rem; color: var(--color-accent); font-weight: 600;">Tokoh pelestari Batik Paoman melalui Paoman Art.</span>
             <p style="font-size: 0.92rem; color: var(--color-text-muted); margin-top: 12px; line-height: 1.6; max-width: 280px; margin-left: auto; margin-right: auto;">
-              Menguasai racikan pewarna alami dari bahan lokal seperti kayu mahoni, kulit manggis, dan daun mangga untuk menghasilkan warna khas Dermayon.
+              Salah satu tokoh pelestari Batik Paoman yang berperan dalam memperkenalkan dan mengembangkan batik khas Indramayu kepada masyarakat luas.
             </p>
           </div>
         </div>
@@ -296,29 +328,17 @@
         </div>
 
         <div class="about-grid reveal" style="margin-top: 40px;">
-          <!-- Map: BATIK BINAR BINTANG ARUT (-6.3193998, 108.3193012) -->
-          <div>
-            <div style="border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); min-height: 350px; background-color: var(--color-bg-alt);">
-              <iframe
-                src="https://www.google.com/maps?q=BATIK%20BINAR%20BINTANG%20ARUT%2C%20Indramayu%20Jawa%20Barat&z=17&output=embed"
-                width="100%"
-                height="100%"
-                style="border:0; min-height: 350px;"
-                allowfullscreen=""
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                title="Peta Lokasi Batik Binar Bintang Arut">
-              </iframe>
-            </div>
-            <a href="https://maps.app.goo.gl/81taFpDsjwoVUbhs8" target="_blank" rel="noopener" class="btn-pill btn-pill-royal" style="width: 100%; justify-content: center; margin-top: 14px;">
-              <span>Lihat Rute ke Lokasi</span>
-              <div class="btn-arrow-circle">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-              </div>
-            </a>
+          <!-- Map Placeholder -->
+          <div style="border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); min-height: 350px; background-color: var(--color-bg-alt);">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15843.7!2d108.3209!3d-6.3274!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e6eb9ca74e8f0ed%3A0x301576d14feb980!2sIndramayu!5e0!3m2!1sid!2sid!4v1650000000000" 
+              width="100%" 
+              height="100%" 
+              style="border:0; min-height: 350px;" 
+              allowfullscreen="" 
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
           </div>
 
           <!-- Contact Info -->
@@ -332,7 +352,7 @@
                 </div>
                 <div>
                   <strong style="font-size: 0.92rem; color: var(--color-dark);">Alamat</strong>
-                  <p style="font-size: 0.88rem; color: var(--color-text-muted); line-height: 1.5; margin-top: 4px;">Sentra Batik Paoman, Jl. Kopral Yahya No.120, Paoman, Kec. Indramayu, Kabupaten Indramayu, Jawa Barat 45211</p>
+                  <p style="font-size: 0.88rem; color: var(--color-text-muted); line-height: 1.5; margin-top: 4px;">Sentra Batik Paoman, Jl. Siliwangi No. 45, Indramayu, Jawa Barat 45212</p>
                 </div>
               </div>
 
@@ -422,17 +442,17 @@
     <div class="container">
       <div class="footer-top-grid">
         <div class="footer-brand">
-          <img loading="lazy" decoding="async" src="assets/logo-batik-binar.png" width="682" height="1024" alt="Batik Binar Logo">
+          <img src="assets/logo-batik-binar.png" alt="Batik Binar Logo">
           <p>Platform resmi pelestarian dan perwujudan modern batik pesisir Dermayon, Indramayu. Menghidupkan kembali teknik complongan dan motif maritim autentik.</p>
           <div class="footer-social-links">
-            <a href="https://www.instagram.com/bintangarutindramayu?stkn=MTF2ZGJvNXVnenlobQ==" class="social-btn" target="_blank" rel="noopener" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
-            <a href="https://www.facebook.com/share/19sMPGLddk/" class="social-btn" target="_blank" rel="noopener" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+            <a href="#" class="social-btn" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+            <a href="#" class="social-btn" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
             <a href="#" class="social-btn" aria-label="YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg></a>
           </div>
         </div>
 
         <div class="footer-col">
-          <h3>Navigasi</h3>
+          <h4>Navigasi</h4>
           <ul class="footer-links-list">
             <li><a href="index.php">Home</a></li>
             <li><a href="index.php#tentang">Tentang Binar</a></li>
@@ -445,10 +465,10 @@
         </div>
 
         <div class="footer-col">
-          <h3>Akses Akun</h3>
+          <h4>Akses Akun</h4>
           <ul class="footer-links-list">
             <li><a href="login.php">Masuk (Login)</a></li>
-            <li><a href="/register.php">Pendaftaran Akun</a></li>
+            <li><a href="register.php">Pendaftaran Akun</a></li>
             <li><a href="#">Sertifikat Keaslian</a></li>
             <li><a href="#">Panduan Perawatan</a></li>
             <li><a href="#">Kebijakan Privasi</a></li>
@@ -456,10 +476,10 @@
         </div>
 
         <div class="footer-col">
-          <h3>Sentra & Kontak</h3>
+          <h4>Sentra & Kontak</h4>
           <div class="footer-contact-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            <span>Sentra Batik Paoman, Jl. Kopral Yahya No.120, Paoman, Kec. Indramayu, Kabupaten Indramayu, Jawa Barat 45211</span>
+            <span>Sentra Batik Paoman, Jl. Siliwangi No. 45, Indramayu, Jawa Barat</span>
           </div>
           <div class="footer-contact-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
@@ -482,7 +502,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=15"></script>
-  <script src="native-api.js?v=16"></script>
+  <script src="script.js"></script>
 </body>
 </html>
