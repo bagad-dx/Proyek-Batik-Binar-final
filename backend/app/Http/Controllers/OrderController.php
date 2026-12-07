@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -54,30 +55,39 @@ class OrderController extends Controller
             return back()->with('error', 'Stok tidak mencukupi.')->withInput();
         }
 
-        $shipping = Order::EXPEDITIONS[$data['expedition']]['ongkir'];
-
-        $order = Order::create([
-            'user_id' => Auth::id(),
-            'product_id' => $product->id,
-            'jumlah' => $data['jumlah'],
-            'total_harga' => $product->harga * $data['jumlah'],
-            'alamat' => $data['alamat'],
-            'no_hp' => $data['no_hp'],
-            'payment_method' => 'midtrans',
-            'expedition' => $data['expedition'],
-            'shipping_cost' => $shipping,
-            'batas_bayar' => Order::batasBayarDefault(),
-            'catatan' => ($data['catatan'] ?? '') . (($data['pay_channel'] ?? '') ? ' [via:' . $data['pay_channel'] . (isset($data['bank']) ? ':' . $data['bank'] : '') . (isset($data['ewallet']) ? ':' . $data['ewallet'] : '') . (isset($data['store']) ? ':' . $data['store'] : '') . ']' : ''),
-        ]);
-
-        $product->decrement('stok', $data['jumlah']);
-
-        $order->details()->create([
-            'product_id' => $product->id,
-            'jumlah' => $data['jumlah'],
-            'harga_satuan' => $product->harga,
-            'subtotal' => $product->harga * $data['jumlah'],
-        ]);
+        // Cek stok + buat pesanan + potong stok dalam satu transaksi dg kunci
+        // baris produk, supaya dua checkout bersamaan tidak sama-sama lolos
+        // dan membuat stok negatif. Charge Midtrans tetap di luar transaksi.
+        $order = DB::transaction(function () use ($data, $product) {
+            $locked = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status === 'aktif', 404);
+            if ($locked->stok < $data['jumlah']) return null;
+            $shipping = Order::EXPEDITIONS[$data['expedition']]['ongkir'];
+            $order = Order::create([
+                'user_id' => Auth::id(),
+                'product_id' => $product->id,
+                'jumlah' => $data['jumlah'],
+                'total_harga' => $product->harga * $data['jumlah'],
+                'alamat' => $data['alamat'],
+                'no_hp' => $data['no_hp'],
+                'payment_method' => 'midtrans',
+                'expedition' => $data['expedition'],
+                'shipping_cost' => $shipping,
+                'batas_bayar' => Order::batasBayarDefault(),
+                'catatan' => ($data['catatan'] ?? '') . (($data['pay_channel'] ?? '') ? ' [via:' . $data['pay_channel'] . (isset($data['bank']) ? ':' . $data['bank'] : '') . (isset($data['ewallet']) ? ':' . $data['ewallet'] : '') . (isset($data['store']) ? ':' . $data['store'] : '') . ']' : ''),
+            ]);
+            $locked->decrement('stok', $data['jumlah']);
+            $order->details()->create([
+                'product_id' => $product->id,
+                'jumlah' => $data['jumlah'],
+                'harga_satuan' => $product->harga,
+                'subtotal' => $product->harga * $data['jumlah'],
+            ]);
+            return $order;
+        });
+        if (! $order) {
+            return back()->with('error', 'Stok tidak mencukupi.')->withInput();
+        }
 
         kirim_notifikasi(Auth::id(), 'Pesanan #' . $order->id . ' dibuat',
             $product->nama . ' x' . $data['jumlah'] . ' — silakan selesaikan pembayaran Midtrans.',
@@ -146,7 +156,7 @@ class OrderController extends Controller
         return view($view, compact('products', 'categories'));
     }
 
-    // Detail produk publik
+    // Detail produk (butuh login, route /belanja — bukan publik)
     public function show(Product $product)
     {
         abort_unless($product->status === 'aktif', 404);

@@ -20,7 +20,7 @@
       </div>
       <div class="backend-card" style="margin:0 0 16px;border:2px solid var(--color-border);">
         <h3 class="service-title">Pilih Cara Belanja</h3>
-        <p class="service-desc">Setelah login kamu punya 2 opsi:</p>
+        <p class="service-desc">Pilih cara belanja:</p>
         <div class="backend-actions" style="margin-bottom:0;">
           @if($product->stok > 0)
           <a href="{{ route('user.checkout', $product) }}" class="btn-pill btn-pill-blue"><span>1. Belanja di Website</span><div class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></a>

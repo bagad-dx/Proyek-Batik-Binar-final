@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\TagGaleri;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CatalogApiController extends Controller
 {
@@ -66,6 +67,7 @@ class CatalogApiController extends Controller
     public function productDetail($id)
     {
         $product = Product::with(['category', 'jenis'])->withSum(['orders as terjual' => fn ($q) => $q->whereIn('status', ['diproses', 'dikirim', 'selesai'])], 'jumlah')->findOrFail($id);
+        abort_unless($product->status === 'aktif', 404);
         return response()->json($product);
     }
 
@@ -144,34 +146,43 @@ class CatalogApiController extends Controller
         ]);
 
         $product = Product::findOrFail($data['product_id']);
+        abort_unless($product->status === 'aktif', 404);
         if ($product->stok < $data['jumlah']) {
             return response()->json(['message' => 'Stok tidak mencukupi. Sisa: ' . $product->stok], 422);
         }
 
-        $order = Order::create([
-            'user_id' => $request->user()->id,
-            'product_id' => $product->id,
-            'jumlah' => $data['jumlah'],
-            'total_harga' => $product->harga * $data['jumlah'],
-            'alamat' => $data['alamat'],
-            'no_hp' => $data['no_hp'],
-            'payment_method' => 'midtrans',
-            'expedition' => $data['expedition'],
-            'shipping_cost' => Order::EXPEDITIONS[$data['expedition']]['ongkir'],
-            'batas_bayar' => Order::batasBayarDefault(),
-            'catatan' => ($data['catatan'] ?? '') . (isset($data['pay_channel']) ? ' [via:' . $data['pay_channel'] . (isset($data['bank']) ? ':' . $data['bank'] : '') . (isset($data['ewallet']) ? ':' . $data['ewallet'] : '') . (isset($data['store']) ? ':' . $data['store'] : '') . ']' : ''),
-            'status' => 'pending',
-        ]);
-
-        $product->decrement('stok', $data['jumlah']);
-
-        // Baris detail ala tb_detail_pemesanan Raka (1 header -> N item).
-        $order->details()->create([
-            'product_id' => $product->id,
-            'jumlah' => $data['jumlah'],
-            'harga_satuan' => $product->harga,
-            'subtotal' => $product->harga * $data['jumlah'],
-        ]);
+        // Cek stok + buat pesanan + potong stok dalam satu transaksi dg kunci
+        // baris produk, supaya dua checkout bersamaan tidak membuat stok negatif.
+        $order = DB::transaction(function () use ($data, $product, $request) {
+            $locked = Product::where('id', $product->id)->lockForUpdate()->firstOrFail();
+            if ($locked->stok < $data['jumlah']) return null;
+            $order = Order::create([
+                'user_id' => $request->user()->id,
+                'product_id' => $product->id,
+                'jumlah' => $data['jumlah'],
+                'total_harga' => $product->harga * $data['jumlah'],
+                'alamat' => $data['alamat'],
+                'no_hp' => $data['no_hp'],
+                'payment_method' => 'midtrans',
+                'expedition' => $data['expedition'],
+                'shipping_cost' => Order::EXPEDITIONS[$data['expedition']]['ongkir'],
+                'batas_bayar' => Order::batasBayarDefault(),
+                'catatan' => ($data['catatan'] ?? '') . (isset($data['pay_channel']) ? ' [via:' . $data['pay_channel'] . (isset($data['bank']) ? ':' . $data['bank'] : '') . (isset($data['ewallet']) ? ':' . $data['ewallet'] : '') . (isset($data['store']) ? ':' . $data['store'] : '') . ']' : ''),
+                'status' => 'pending',
+            ]);
+            $locked->decrement('stok', $data['jumlah']);
+            // Baris detail ala tb_detail_pemesanan Raka (1 header -> N item).
+            $order->details()->create([
+                'product_id' => $product->id,
+                'jumlah' => $data['jumlah'],
+                'harga_satuan' => $product->harga,
+                'subtotal' => $product->harga * $data['jumlah'],
+            ]);
+            return $order;
+        });
+        if (! $order) {
+            return response()->json(['message' => 'Stok tidak mencukupi.'], 422);
+        }
 
         kirim_notifikasi($request->user()->id, 'Pesanan #' . $order->id . ' dibuat',
             $product->nama . ' x' . $data['jumlah'] . ' — silakan selesaikan pembayaran Midtrans.',

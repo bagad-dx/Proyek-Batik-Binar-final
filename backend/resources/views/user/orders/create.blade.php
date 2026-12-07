@@ -6,7 +6,7 @@
   $expeditions = Order::EXPEDITIONS;
   $methods = [
     ['key' => 'transfer', 'label' => 'Transfer Bank', 'gw' => false],
-    ['key' => 'cod', 'label' => 'Tunai di Gerai', 'gw' => false],
+    ['key' => 'cod', 'label' => 'Tunai di Gerai (Alfamart/Indomaret)', 'gw' => false],
     ['key' => 'ewallet', 'label' => 'E-Wallet', 'gw' => false],
     ['key' => 'qris', 'label' => 'QRIS', 'gw' => true],
     ['key' => 'kartu', 'label' => 'Kartu Kredit/Debit', 'gw' => true],
@@ -40,7 +40,11 @@
           </div>
           <input type="hidden" name="payment_method" value="midtrans">
           <input type="hidden" name="pay_channel" id="payChannel" value="transfer">
-          <p class="service-meta-text" style="margin-top:6px;">Semua metode dibayar via Midtrans (popup otomatis).</p>
+          <div id="paySubWrap" style="margin-top:8px;">
+            <label class="form-label" id="paySubLabel">Pilih Bank</label>
+            <div class="input-wrapper"><select id="paySub" name="bank" class="form-control"></select></div>
+          </div>
+          <p class="service-meta-text" style="margin-top:6px;">Semua metode dibayar via Midtrans (popup otomatis). Tunai di gerai dibayar di Alfamart/Indomaret maks. 24 jam.</p>
         </div>
         <div class="form-group"><label class="form-label">Catatan (opsional)</label><div class="input-wrapper"><textarea name="catatan" class="form-control" rows="2" placeholder="Contoh: bungkus kado">{{ old('catatan') }}</textarea></div></div>
         <button type="submit" class="btn-pill btn-pill-blue auth-submit-btn"><span>Buat Pesanan</span><div class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div></button>
@@ -66,13 +70,32 @@
   // pilihan metode ala Shopee -> channel Midtrans
   var grid = document.getElementById('payGrid');
   var hid = document.getElementById('payChannel');
+  // sub-pilihan per metode: bank / e-wallet / gerai (sama seperti jalur native)
+  var PAY_SUBS = {
+    transfer: { label: 'Pilih Bank', name: 'bank', opts: [['bca', 'BCA'], ['bni', 'BNI'], ['bri', 'BRI'], ['permata', 'Permata']] },
+    ewallet: { label: 'Pilih E-Wallet', name: 'ewallet', opts: [['gopay', 'GoPay'], ['shopeepay', 'ShopeePay']] },
+    cod: { label: 'Pilih Gerai Tunai (bayar maks. 24 jam)', name: 'store', opts: [['alfamart', 'Alfamart'], ['indomaret', 'Indomaret']] },
+  };
+  var subWrap = document.getElementById('paySubWrap');
+  var subLabel = document.getElementById('paySubLabel');
+  var subSel = document.getElementById('paySub');
+  function updSub(key) {
+    var cfg = PAY_SUBS[key];
+    if (!cfg) { subWrap.style.display = 'none'; subSel.removeAttribute('name'); return; }
+    subLabel.textContent = cfg.label;
+    subSel.innerHTML = cfg.opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+    subSel.setAttribute('name', cfg.name);
+    subWrap.style.display = 'block';
+  }
   grid.querySelectorAll('[data-pay]').forEach(function (b) {
     b.addEventListener('click', function () {
       grid.querySelectorAll('[data-pay]').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
       hid.value = b.dataset.pay;
+      updSub(b.dataset.pay);
     });
   });
+  updSub('transfer');
 })();
 </script>
 <style>

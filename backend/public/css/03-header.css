@@ -256,3 +256,27 @@
   visibility: visible;
 }
 
+/* ===== Header solid untuk halaman non-beranda (latar terang #F8FAFD) =====
+   Header default transparan + teks putih hanya terbaca di atas hero gelap
+   (beranda). Di halaman lain teks putih di atas latar terang jadi tidak
+   terbaca sehingga pill "Belanja" yang aktif tampak menyatu/mengambang.
+   Samakan dengan .scrolled. Dipakai via class header-solid di layouts/app. */
+.site-header.header-solid {
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 20px rgba(11, 23, 84, 0.08);
+  padding: 10px 0;
+}
+.site-header.header-solid .brand-logo-img { border-color: var(--color-primary); }
+.site-header.header-solid .brand-name { color: var(--color-primary); }
+.site-header.header-solid .brand-tag { color: var(--color-accent); }
+.site-header.header-solid .nav-link { color: var(--color-dark); }
+.site-header.header-solid .nav-link:hover { color: var(--color-primary); background-color: var(--color-primary-light); }
+.site-header.header-solid .nav-icon-btn { color: var(--color-primary); background-color: var(--color-bg-alt); }
+.site-header.header-solid .menu-toggle-btn span { background-color: var(--color-dark); }
+
+/* Item nav khusus mobile (Dashboard/Pesanan/Logout): sembunyi di desktop,
+   tampil di drawer mobile karena .nav-actions disembunyikan di <=768px. */
+.nav-menu .nav-mobile-only { display: none; }
+

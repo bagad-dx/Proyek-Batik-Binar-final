@@ -33,7 +33,7 @@
       </div>
     </div>
   </div>
-  @empty<div class="service-card"><div class="service-body"><p class="service-desc">Tidak ada produk ditemukan.</p></div></div>@endforelse
+  @empty<div class="service-card"><div class="service-body"><p class="service-desc">Tidak ada produk ditemukan. @if(request('search') || request('category_id'))<a href="{{ route('shop.index') }}">Tampilkan semua produk</a>@endif</p></div></div>@endforelse
 </div>
 <div style="margin-top:16px">{{ $products->links() }}</div>
 @endsection

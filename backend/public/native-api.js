@@ -825,17 +825,29 @@
     const empty = document.getElementById('shopEmpty');
     // ambil SEMUA halaman API agar 50 produk tampil seperti aslinya
     (async () => {
-      let page = 1, pages = 1;
+      let page = 1, pages = 1, apiOk = false;
       API_PRODUCTS = [];
       try {
         do {
           const res = await api('/products?page=' + page);
+          apiOk = true;
           API_PRODUCTS = API_PRODUCTS.concat(res.data || []);
           pages = res.last_page || 1;
           page++;
         } while (page <= pages);
       } catch (e) { /* biarkan render statis script.js bila API mati */ }
-      if (!API_PRODUCTS.length) return;
+      if (!API_PRODUCTS.length) {
+        // API hidup tapi produk 0: kartu statis (50 produk palsu) harus
+        // disembunyikan — kliknya mati karena openShopDetail sudah dialihkan
+        // ke versi API. Bila API mati, kartu statis tetap jadi fallback.
+        if (apiOk) {
+          grid.innerHTML = '';
+          grid.style.display = 'none';
+          if (count) count.textContent = '0 produk';
+          if (empty) empty.style.display = 'block';
+        }
+        return;
+      }
       // Pil filter gabungan Raka (tb_jenis_produk via /api/jenis, label_display);
       // pil statis dipertahankan sebagai fallback. Dukung ?jenis=<id|key> & ?q=
       // ala belanja.php Raka; pencarian mencakup deskripsi/ukuran/teknik.
@@ -1944,19 +1956,23 @@
         '<p class="service-meta-text">Terjual ' + (p.terjual || 0) + ' • Stok ' + p.stok + '</p>' +
         '<div style="font-size:1.8rem;font-weight:800;color:var(--color-primary);margin:10px 0;">Rp ' + Number(p.harga).toLocaleString('id-ID') + '</div>' +
         '<p class="about-narrative">' + esc(p.deskripsi || '') + '</p>' + specs +
-        '<div class="backend-actions" style="align-items:center;"><div class="nb-qty"><button type="button" id="pdMin">−</button><b id="pdQty">1</b><button type="button" id="pdPlus">+</button></div>' +
-        '<button type="button" class="btn-pill btn-pill-royal" id="pdCart" style="padding:10px 20px;"><span>+ Keranjang</span></button>' +
-        '<button type="button" class="btn-pill btn-pill-blue" id="pdBuy" style="padding:10px 20px;"><span>Beli Sekarang</span></button></div>' +
+        (p.stok > 0
+          ? '<div class="backend-actions" style="align-items:center;"><div class="nb-qty"><button type="button" id="pdMin">−</button><b id="pdQty">1</b><button type="button" id="pdPlus">+</button></div>' +
+            '<button type="button" class="btn-pill btn-pill-royal" id="pdCart" style="padding:10px 20px;"><span>+ Keranjang</span></button>' +
+            '<button type="button" class="btn-pill btn-pill-blue" id="pdBuy" style="padding:10px 20px;"><span>Beli Sekarang</span></button></div>'
+          : '<div class="backend-actions" style="align-items:center;"><span class="service-meta-text" style="font-weight:800;color:#B91C1C;">Stok habis</span></div>') +
         '</div></div>';
-      const qtyEl = document.getElementById('pdQty');
-      const getQty = () => Math.min(p.stok, Math.max(1, parseInt(qtyEl.textContent, 10) || 1));
-      document.getElementById('pdMin').addEventListener('click', () => { qtyEl.textContent = Math.max(1, getQty() - 1); });
-      document.getElementById('pdPlus').addEventListener('click', () => { qtyEl.textContent = Math.min(p.stok, getQty() + 1); });
-      document.getElementById('pdCart').addEventListener('click', () => addToCart(p.id, getQty()));
-      document.getElementById('pdBuy').addEventListener('click', () => {
-        if (!store.token) { toast('Login dulu untuk membeli.', 'info'); setTimeout(() => { window.location.href = 'login.html'; }, 900); return; }
-        window.location.href = 'checkout.html?product_id=' + p.id + '&qty=' + getQty();
-      });
+      if (p.stok > 0) {
+        const qtyEl = document.getElementById('pdQty');
+        const getQty = () => Math.min(p.stok, Math.max(1, parseInt(qtyEl.textContent, 10) || 1));
+        document.getElementById('pdMin').addEventListener('click', () => { qtyEl.textContent = Math.max(1, getQty() - 1); });
+        document.getElementById('pdPlus').addEventListener('click', () => { qtyEl.textContent = Math.min(p.stok, getQty() + 1); });
+        document.getElementById('pdCart').addEventListener('click', () => addToCart(p.id, getQty()));
+        document.getElementById('pdBuy').addEventListener('click', () => {
+          if (!store.token) { toast('Login dulu untuk membeli.', 'info'); setTimeout(() => { window.location.href = 'login.html'; }, 900); return; }
+          window.location.href = 'checkout.html?product_id=' + p.id + '&qty=' + getQty();
+        });
+      }
       // terkait se-kategori
       try {
         const rel = await api('/products?category_id=' + (p.category ? p.category.id : ''));
@@ -1988,6 +2004,7 @@
       let items = [];
       if (singlePid) {
         const p = await api('/products/' + singlePid);
+        if (p.stok <= 0) { page.innerHTML = '<p class="service-desc">Stok produk habis. <a href="belanja.html">Cari produk lain</a></p>'; return; }
         items = [{ id: 'single-' + p.id, product_id: p.id, jumlah: Math.min(singleQty, p.stok), product: p }];
       } else {
         const cart = await api('/cart');

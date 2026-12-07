@@ -71,7 +71,7 @@
 
     <div class="services-header" style="margin-top:28px;"><span class="section-eyebrow-pill">TERBARU</span><h2 class="section-main-heading" style="font-size:1.4rem;">Produk Terbaru</h2></div>
     <div class="services-grid-6" style="grid-template-columns:repeat(3,1fr);">
-      @foreach($products as $p)<div class="service-card"><div class="service-body"><h3 class="service-title">{{ $p->nama }}</h3><p class="service-desc">{{ $p->motif }}</p><div class="service-footer"><span class="service-meta-text">Rp {{ number_format($p->harga,0,',','.') }}</span><a class="btn-circle-arrow" href="{{ route('user.checkout',$p) }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a></div></div></div>@endforeach
+      @foreach($products as $p)<div class="service-card"><div class="service-body"><h3 class="service-title">{{ $p->nama }}</h3><p class="service-desc">{{ $p->motif }}</p><div class="service-footer"><span class="service-meta-text">Rp {{ number_format($p->harga,0,',','.') }}</span>@if($p->stok > 0)<a class="btn-circle-arrow" href="{{ route('user.checkout',$p) }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>@else<span class="service-meta-text">Habis</span>@endif</div></div></div>@endforeach
     </div>
   </div>
 

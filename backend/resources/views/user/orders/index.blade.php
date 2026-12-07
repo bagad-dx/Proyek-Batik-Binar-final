@@ -15,7 +15,7 @@
       <p class="service-meta-text">Via: <b>{{ $o->metode_label }}</b></p>
       <p class="service-meta-text">{{ $o->alamat }} ({{ $o->no_hp }})</p>
       <div class="service-footer"><span class="role-pill"@if($o->belumBayar()) style="background:#FEF3C7;color:#92400E;"@endif>{{ $o->statusLabel() }}</span>
-        @if($o->belumBayar() && $o->snap_token)
+        @if($o->belumBayar() && ($o->snap_token || $o->payment_data))
         <span class="service-meta-text">Bayar sebelum {{ $o->batas_bayar->format('d M Y H:i') }}</span>
         <a href="{{ route('user.orders.pay', $o) }}" class="btn-pill btn-pill-blue" style="padding:8px 18px;font-size:.8rem;"><span>Lakukan Pembayaran</span></a>
         @endif

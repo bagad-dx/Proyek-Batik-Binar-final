@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -25,11 +26,15 @@ class CartController extends Controller
         ]);
         $product = Product::findOrFail($data['product_id']);
         abort_unless($product->status === 'aktif', 404);
+        $qty = $data['jumlah'] ?? 1;
         $item = Cart::firstOrCreate(
             ['user_id' => $request->user()->id, 'product_id' => $product->id],
             ['jumlah' => 0]
         );
-        $item->increment('jumlah', $data['jumlah'] ?? 1);
+        if ($item->jumlah + $qty > $product->stok) {
+            return response()->json(['message' => 'Stok tidak mencukupi. Sisa: ' . $product->stok], 422);
+        }
+        $item->increment('jumlah', $qty);
         return response()->json(['message' => 'Masuk keranjang.', 'item' => $item->fresh()->load('product')], 201);
     }
 
@@ -37,6 +42,13 @@ class CartController extends Controller
     {
         abort_unless((int) $cart->user_id === (int) $request->user()->id, 403);
         $data = $request->validate(['jumlah' => 'required|integer|min:1|max:99']);
+        $product = $cart->product;
+        if (! $product || $product->status !== 'aktif') {
+            return response()->json(['message' => 'Produk tidak tersedia.'], 422);
+        }
+        if ($data['jumlah'] > $product->stok) {
+            return response()->json(['message' => 'Stok tidak mencukupi. Sisa: ' . $product->stok], 422);
+        }
         $cart->update(['jumlah' => $data['jumlah']]);
         return response()->json(['message' => 'Jumlah diubah.', 'item' => $cart->fresh()->load('product')]);
     }
@@ -83,38 +95,60 @@ class CartController extends Controller
         }
 
         $shipping = Order::EXPEDITIONS[$data['expedition']]['ongkir'];
-        $shippingCharged = false; // K2: ongkir penuh hanya di order pertama
-        $orders = [];
+        $svc = app(\App\Services\MidtransService::class);
+
+        // Fase 1 (transaksi): kunci tiap produk, cek stok ulang, buat semua
+        // pesanan + potong stok + hapus keranjang secara atomik. Kalau satu
+        // saja stoknya kurang, SEMUA dibatalkan (tidak ada pesanan setengah).
+        try {
+            $orders = DB::transaction(function () use ($data, $items, $request, $shipping) {
+                $shippingCharged = false; // K2: ongkir penuh hanya di order pertama
+                $orders = [];
+                foreach ($items as $item) {
+                    $locked = Product::where('id', $item->product_id)->lockForUpdate()->firstOrFail();
+                    if (! $item->product || $locked->status !== 'aktif' || $locked->stok < $item->jumlah) {
+                        throw new \RuntimeException('Stok "' . ($item->product->nama ?? '-') . '" tidak mencukupi.');
+                    }
+                    $order = Order::create([
+                        'user_id' => $request->user()->id,
+                        'product_id' => $item->product_id,
+                        'jumlah' => $item->jumlah,
+                        'total_harga' => $item->product->harga * $item->jumlah,
+                        'alamat' => $data['alamat'],
+                        'no_hp' => $data['no_hp'],
+                        'payment_method' => 'midtrans',
+                        'expedition' => $data['expedition'],
+                        'shipping_cost' => $shippingCharged ? 0 : $shipping,
+                        'batas_bayar' => Order::batasBayarDefault(),
+                        'catatan' => ($data['catatan'] ?? '') . (isset($data['pay_channel']) ? ' [via:' . $data['pay_channel'] . (isset($data['bank']) ? ':' . $data['bank'] : '') . (isset($data['ewallet']) ? ':' . $data['ewallet'] : '') . (isset($data['store']) ? ':' . $data['store'] : '') . ']' : ''),
+                        'status' => 'pending',
+                    ]);
+                    $shippingCharged = true; // ongkir sudah dibebankan ke order pertama
+                    $locked->decrement('stok', $item->jumlah);
+                    $order->details()->create([
+                        'product_id' => $item->product_id,
+                        'jumlah' => $item->jumlah,
+                        'harga_satuan' => $item->product->harga,
+                        'subtotal' => $item->product->harga * $item->jumlah,
+                    ]);
+                    $orders[] = $order;
+                }
+                Cart::where('user_id', $request->user()->id)->whereIn('id', $items->pluck('id')->all())->delete();
+                return $orders;
+            });
+        } catch (\RuntimeException $e) {
+            if (str_starts_with($e->getMessage(), 'Stok "')) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+            throw $e;
+        }
+
+        // Fase 2: charge Midtrans per pesanan (di luar transaksi — panggilan eksternal).
         $snaps = [];
         $directs = [];
         $midtransError = null;
-        $svc = app(\App\Services\MidtransService::class);
-
-        foreach ($items as $item) {
-            $order = Order::create([
-                'user_id' => $request->user()->id,
-                'product_id' => $item->product_id,
-                'jumlah' => $item->jumlah,
-                'total_harga' => $item->product->harga * $item->jumlah,
-                'alamat' => $data['alamat'],
-                'no_hp' => $data['no_hp'],
-                'payment_method' => 'midtrans',
-                'expedition' => $data['expedition'],
-                'shipping_cost' => $shippingCharged ? 0 : $shipping,
-                'batas_bayar' => Order::batasBayarDefault(),
-                'catatan' => ($data['catatan'] ?? '') . (isset($data['pay_channel']) ? ' [via:' . $data['pay_channel'] . (isset($data['bank']) ? ':' . $data['bank'] : '') . (isset($data['ewallet']) ? ':' . $data['ewallet'] : '') . (isset($data['store']) ? ':' . $data['store'] : '') . ']' : ''),
-                'status' => 'pending',
-            ]);
-            $shippingCharged = true; // ongkir sudah dibebankan ke order pertama
-            $item->product->decrement('stok', $item->jumlah);
-            $order->details()->create([
-                'product_id' => $item->product_id,
-                'jumlah' => $item->jumlah,
-                'harga_satuan' => $item->product->harga,
-                'subtotal' => $item->product->harga * $item->jumlah,
-            ]);
-            $orders[] = $order;
-            $channel = $data['pay_channel'] ?? 'qris';
+        $channel = $data['pay_channel'] ?? 'qris';
+        foreach ($orders as $order) {
             if ($channel === 'kartu') {
                 try {
                     $snap = $svc->snapToken($order->fresh(), \App\Services\MidtransService::enabledFor('kartu'));
@@ -134,8 +168,6 @@ class CartController extends Controller
                 }
             }
         }
-
-        Cart::where('user_id', $request->user()->id)->whereIn('id', $items->pluck('id')->all())->delete();
 
         kirim_notifikasi($request->user()->id, 'Checkout berhasil (' . count($orders) . ' pesanan)',
             'Pesananmu sedang diproses admin. Pantau statusnya di dashboard.',

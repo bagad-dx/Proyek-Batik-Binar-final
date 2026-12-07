@@ -54,10 +54,13 @@ class Order extends Model
         return (float) $this->total_harga + (float) $this->shipping_cost;
     }
 
-    /** Label metode yg dipilih pembeli, cth: "QRIS", "Transfer Bank BCA". */
+    /** Label metode yg dipilih pembeli, cth: "QRIS", "Transfer Bank BCA".
+     *  Suffix [via:...] selalu di AKHIR catatan (ditambahkan sistem saat checkout);
+     *  jadi cocokkan hanya di akhir string, supaya teks "[via:...]" yg ditulis
+     *  pembeli di tengah catatan tidak menimpa label metode. */
     public function getMetodeLabelAttribute(): string
     {
-        if (preg_match('/\[via:([a-z]+)(?::([a-z]+))?\]/', $this->catatan ?? '', $m)) {
+        if (preg_match('/\[via:([a-z]+)(?::([a-z]+))?\]\s*$/', $this->catatan ?? '', $m)) {
             $base = ['transfer' => 'Transfer Bank', 'cod' => 'Tunai di Gerai', 'ewallet' => 'E-Wallet', 'qris' => 'QRIS', 'kartu' => 'Kartu Kredit/Debit'][$m[1]] ?? null;
             if ($base) {
                 $sub = ['bca' => 'BCA', 'bni' => 'BNI', 'bri' => 'BRI', 'permata' => 'Permata', 'gopay' => 'GoPay', 'shopeepay' => 'ShopeePay', 'alfamart' => 'Alfamart', 'indomaret' => 'Indomaret'][$m[2] ?? ''] ?? null;

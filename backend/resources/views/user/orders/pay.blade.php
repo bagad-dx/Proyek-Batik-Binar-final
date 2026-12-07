@@ -50,19 +50,15 @@
   }
   if (initial) { render(initial); return; }
   @if($order->snap_token)
+  // Muat snap.js saja; popup dibuka HANYA saat tombol "Bayar Sekarang" diklik
+  // (dulu popup terbuka otomatis tiap halaman dimuat).
   var s = document.createElement('script');
   s.src = 'https://app.{{ config('services.midtrans.is_production') ? '' : 'sandbox.' }}midtrans.com/snap/snap.js';
   s.setAttribute('data-client-key', '{{ config('services.midtrans.client_key') }}');
-  s.onload = function () {
-    window.snap.pay('{{ $order->snap_token }}', {
-      onSuccess: function () { window.location.href = "{{ route('user.orders.index') }}"; },
-      onPending: function () { window.location.href = "{{ route('user.orders.index') }}"; },
-      onClose: function () {},
-    });
-  };
   document.head.appendChild(s);
   var pb = document.getElementById('payNow');
   if (pb) pb.addEventListener('click', function () {
+    if (!window.snap) { showToast('Pembayaran belum siap, coba lagi sebentar.', 'error'); return; }
     window.snap.pay('{{ $order->snap_token }}', {
       onSuccess: function () { window.location.href = "{{ route('user.orders.index') }}"; },
       onPending: function () { window.location.href = "{{ route('user.orders.index') }}"; },

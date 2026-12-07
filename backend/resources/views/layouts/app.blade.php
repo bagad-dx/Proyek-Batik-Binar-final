@@ -63,7 +63,7 @@
     </div>
   </div>
   @endif
-  <header class="site-header" id="siteHeader">
+  <header class="site-header header-solid" id="siteHeader">
     <div class="container nav-container">
       <a href="{{ route('home') }}" class="brand-logo" aria-label="Beranda Batik Binar">
         <img src="{{ asset('assets/logo-batik-binar.png') }}" alt="Batik Binar" class="brand-logo-img">
@@ -80,6 +80,11 @@
           <li><a href="{{ route('koleksi.index') }}" class="nav-link {{ request()->routeIs('koleksi.*') ? 'active' : '' }}">Koleksi</a></li>
           <li><a href="{{ route('home') }}#galeri" class="nav-link">Galeri</a></li>
           <li><a href="{{ route('shop.index') }}" class="nav-link {{ request()->routeIs('shop.*', 'user.checkout', 'user.checkout.*', 'user.catalog', 'user.orders.*') ? 'active' : '' }}">Belanja</a></li>
+          @auth
+          <li class="nav-mobile-only"><a href="{{ route('user.dashboard') }}" class="nav-link">Dashboard Saya</a></li>
+          <li class="nav-mobile-only"><a href="{{ route('user.orders.index') }}" class="nav-link">Pesanan Saya</a></li>
+          <li class="nav-mobile-only"><form method="POST" action="{{ route('logout') }}" style="margin:0;width:100%;">@csrf<button type="submit" class="nav-link" style="width:100%;text-align:left;background:none;border:0;cursor:pointer;font:inherit;">Logout</button></form></li>
+          @endauth
         </ul>
       </nav>
       <div class="nav-actions">

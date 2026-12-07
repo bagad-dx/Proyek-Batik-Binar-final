@@ -26,7 +26,7 @@
     .auth-flash.error { background:#FEF2F2; border:1px solid #FCA5A5; color:#991B1B; }
     /* Satu tema website: tanpa override warna per role */
     /* ===== Navbar website di halaman auth: brand kiri, pencarian + hamburger kanan ===== */
-    .header-auth { position:absolute; top:0; left:0; right:0; z-index:900; padding:14px 0; background:transparent; }
+    .header-auth { position:absolute; top:0; left:0; right:0; z-index:1000; padding:14px 0; background:transparent; }
     .header-auth .nav-container { display:flex; align-items:center; gap:14px; }
     .header-auth .brand-name { color:#fff; }
     .header-auth .brand-tag { color:rgba(255,255,255,.8); }
