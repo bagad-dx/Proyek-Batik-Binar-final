@@ -102,7 +102,7 @@
           <a href="{{ route('user.dashboard') }}" title="Dashboard saya" style="display:inline-flex;align-items:center;gap:8px;">
             @if($navAvUrl)<img src="{{ $navAvUrl }}" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 12px rgba(21,42,136,.25);">
             @else<span style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#152A88,#1687D9);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;border:2px solid #fff;box-shadow:0 4px 12px rgba(21,42,136,.25);">{{ strtoupper(substr(auth()->user()->name ?? auth()->user()->username ?? '?', 0, 1)) }}</span>@endif
-            <b style="font-size:.88rem;">{{ auth()->user()->name }}</b>
+            <b class="nav-user-name" style="font-size:.88rem;">{{ auth()->user()->name }}</b>
           </a>
           <form method="POST" action="{{ route('logout') }}" style="display:inline">@csrf
             <button type="submit" class="btn-pill btn-pill-royal" style="padding:8px 18px; font-size:.85rem;"><span>Logout</span></button>
