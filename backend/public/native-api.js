@@ -192,7 +192,7 @@
       prof.href = 'dashboard.php';
       prof.title = 'Akun saya';
       prof.style.cssText = 'display:inline-flex;align-items:center;gap:8px;text-decoration:none;';
-      prof.innerHTML = av + '<b style="font-size:.88rem;color:inherit;">' + esc(me.name || me.username) + '</b>';
+      prof.innerHTML = av + '<b class="nav-user-name" style="font-size:.88rem;">' + esc(me.name || me.username) + '</b>';
       const out = document.createElement('button');
       out.type = 'button';
       out.className = 'btn-pill btn-pill-royal';
@@ -729,7 +729,6 @@
     const cat = (p.category && p.category.nama) || 'Batik';
     return '<div class="shop-product-card" data-id="' + p.id + '">' +
       '<div class="shop-product-img"><img src="' + esc(img) + '" alt="' + esc(p.nama) + '" loading="lazy">' +
-      '<span class="shop-product-badge">' + esc(cat) + '</span>' +
       '<button class="nb-heart" data-wish="' + p.id + '" aria-label="Wishlist" title="Wishlist">♡</button></div>' +
       '<div class="shop-product-body"><div class="shop-product-category">' + esc(cat) + '</div>' +
       '<h3 class="shop-product-name">' + esc(p.nama) + '</h3>' +

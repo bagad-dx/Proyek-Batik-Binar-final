@@ -356,7 +356,22 @@ button {
   transition: all var(--transition-fast);
 }
 
+/* Nama user di navbar: putih di atas hero gelap (header transparan),
+   mengikuti sistem warna header seperti .nav-link. Sebelumnya tanpa
+   warna sehingga mewarisi var(--color-dark) dan tidak terbaca. */
+.nav-user-name {
+  color: rgba(255, 255, 255, 0.92);
+}
+
 .site-header.scrolled .nav-link {
+  color: var(--color-dark);
+}
+
+.site-header.scrolled .nav-user-name {
+  color: var(--color-dark);
+}
+
+.site-header.header-solid .nav-user-name {
   color: var(--color-dark);
 }
 

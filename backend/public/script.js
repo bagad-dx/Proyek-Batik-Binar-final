@@ -622,7 +622,6 @@ function initShopPage() {
       <a href="#" class="shop-product-card" onclick="openShopDetail(${p.id}); return false;">
         <div class="shop-product-img">
           <img src="${p.img}" alt="${p.name}" width="800" height="600" loading="lazy" decoding="async">
-          <span class="shop-product-badge">${p.categoryLabel}</span>
         </div>
         <div class="shop-product-body">
           <div class="shop-product-category">${p.categoryLabel}</div>
