@@ -255,6 +255,31 @@
   transform: scale(1.1);
 }
 
+.shop-product-add-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 10px var(--color-accent-glow);
+  transition: all var(--transition-fast);
+}
+
+.shop-product-add-btn:hover {
+  background-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
 /* Shop Empty State */
 .shop-empty {
   text-align: center;

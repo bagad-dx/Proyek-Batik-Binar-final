@@ -27,7 +27,13 @@
       <div class="service-footer"><span class="service-meta-text">Rp <?php echo e(number_format($p->harga,0,',','.')); ?></span>
         <div style="display:flex;gap:8px;align-items:center;">
           <a class="btn-circle-arrow" href="<?php echo e(route('shop.show', $p)); ?>" aria-label="Detail"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></a>
-          <?php if($p->stok > 0): ?><a href="<?php echo e(route('user.checkout', $p)); ?>" class="btn-pill btn-pill-blue" style="padding:8px 16px;font-size:.8rem;"><span>Beli</span></a><?php else: ?><span class="service-meta-text">Habis</span><?php endif; ?>
+          <?php if($p->stok > 0): ?>
+            <button type="button" class="shop-product-add-btn" data-add="<?php echo e($p->id); ?>">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              <span>Tambah ke Keranjang</span>
+            </button>
+            <a href="<?php echo e(route('user.checkout', $p)); ?>" class="btn-pill btn-pill-blue" style="padding:8px 16px;font-size:.8rem;"><span>Beli</span></a>
+          <?php else: ?><span class="service-meta-text">Habis</span><?php endif; ?>
         </div>
       </div>
     </div>
@@ -35,6 +41,7 @@
   <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><div class="service-card"><div class="service-body"><p class="service-desc">Tidak ada produk ditemukan.</p></div></div><?php endif; ?>
 </div>
 <div style="margin-top:16px"><?php echo e($products->links()); ?></div>
+<script src="<?php echo e(asset('native-api.js')); ?>?v=<?php echo e(filemtime(public_path('native-api.js'))); ?>"></script>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\laragon\www\Proyek-Batik-Binar-final\backend\resources\views\user\shop.php ENDPATH**/ ?>

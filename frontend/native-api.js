@@ -726,7 +726,7 @@
       ((p.teknik || p.bahan || p.ukuran) ? '<div class="shop-product-specs">' + esc([p.teknik, p.bahan, p.ukuran].filter(Boolean).join(' \u2022 ')) + '</div>' : '') +
       '<div class="shop-product-price"><span class="price-currency">Rp</span> ' + Number(p.harga).toLocaleString('id-ID') + '</div>' +
       '<div class="shop-product-footer"><span class="shop-product-teknik">Stok ' + p.stok + '</span><span style="display:flex;gap:6px;">' +
-      '<button class="shop-product-detail-btn" data-add="' + p.id + '" aria-label="Tambah Keranjang" title="Tambah Keranjang"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg></button>' +
+      '<button class="shop-product-add-btn" data-add="' + p.id + '" type="button" aria-label="Tambah ke Keranjang" title="Tambah ke Keranjang"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span>Tambah ke Keranjang</span></button>' +
       '<button class="shop-product-detail-btn" aria-label="Lihat Detail"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button></span>' +
       '</div></div></div>';
   }
@@ -862,6 +862,13 @@
   function initNativeShop() {
     const grid = document.getElementById('shopGrid');
     if (!grid) return;
+    grid.addEventListener('click', (e) => {
+      const add = e.target.closest('[data-add]');
+      if (!add) return;
+      e.preventDefault();
+      e.stopPropagation();
+      addToCart(add.getAttribute('data-add'), 1);
+    }, true);
     // ganti data statis dengan data live dari framework (markup kartu tetap sama)
     window.openShopDetail = openShopDetailApi;
     const count = document.getElementById('shopSearchCount');
@@ -1243,7 +1250,9 @@
     } catch (e) {}
   }
   function initCartDrawer() {
-    const actions = document.querySelector('.site-header .nav-actions');
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+    const actions = Array.from(header.querySelectorAll('.nav-actions')).find((el) => !el.parentElement || el.parentElement.closest('.nav-actions') === null);
     if (!actions || document.getElementById('nbCartBtn')) return;
     const btn = document.createElement('button');
     btn.type = 'button'; btn.id = 'nbCartBtn';

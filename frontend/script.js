@@ -627,12 +627,22 @@ function initShopPage() {
           </div>
           <div class="shop-product-footer">
             <span class="shop-product-teknik">${p.teknik}</span>
-            <button class="shop-product-detail-btn" aria-label="Lihat Detail">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </button>
+            <span style="display:flex;gap:6px;">
+              <button class="shop-product-add-btn" data-add="${p.id}" type="button" aria-label="Tambah ke Keranjang" title="Tambah ke Keranjang">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <span>Tambah ke Keranjang</span>
+              </button>
+              <button class="shop-product-detail-btn" type="button" aria-label="Lihat Detail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </span>
           </div>
         </div>
       </div>
