@@ -848,27 +848,7 @@ function initGalleryPage() {
         const tag = card.getAttribute('data-tag') || card.querySelector('.gallery-page-tag')?.textContent || '';
         const desc = card.getAttribute('data-desc') || 'Koleksi mahakarya Batik Binar pesisir Dermayon, Indramayu.';
 
-        const modal = document.getElementById('galeriModal');
-        if (!modal) return;
-
-        const modalImgWrap = modal.querySelector('.gallery-detail-img-wrap');
-        const modalImg = document.getElementById('galeriModalImg');
-        const modalTag = document.getElementById('galeriModalTag');
-        const modalTitle = document.getElementById('galeriModalTitle');
-        const modalDesc = document.getElementById('galeriModalDesc');
-
-        if (modalImg) {
-          modalImg.src = imgSrc;
-        }
-        if (modalImgWrap) {
-          modalImgWrap.style.display = imgSrc ? 'block' : 'none';
-        }
-        if (modalTag) modalTag.textContent = tag;
-        if (modalTitle) modalTitle.textContent = title;
-        if (modalDesc) modalDesc.textContent = desc;
-
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
+        window.openMotifDetail(title, tag, imgSrc, desc);
       });
     });
 
@@ -927,29 +907,6 @@ function initGalleryPage() {
 
     renderGallery();
   }
-
-  // Modal
-  const modal = document.getElementById('galeriModal');
-  const closeBtn = document.getElementById('galeriModalClose');
-
-  if (modal && closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      modal.classList.remove('active');
-      document.body.style.overflow = '';
-    });
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('active')) {
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    });
-  }
 }
 
 // Global function to open gallery detail
@@ -957,19 +914,5 @@ window.openGaleriDetail = function(index) {
   const item = GALLERY_DATA[index];
   if (!item) return;
 
-  const modal = document.getElementById('galeriModal');
-  if (!modal) return;
-
-  const img = document.getElementById('galeriModalImg');
-  const tag = document.getElementById('galeriModalTag');
-  const title = document.getElementById('galeriModalTitle');
-  const desc = document.getElementById('galeriModalDesc');
-
-  if (img) img.src = item.img;
-  if (tag) tag.textContent = item.tag;
-  if (title) title.textContent = item.title;
-  if (desc) desc.textContent = item.desc;
-
-  modal.classList.add('active');
-  document.body.style.overflow = 'hidden';
+  window.openMotifDetail(item.title, item.tag, item.img, item.desc);
 };
