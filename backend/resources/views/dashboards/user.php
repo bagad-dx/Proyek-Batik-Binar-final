@@ -34,12 +34,6 @@
         <div class="dash-stat-info"><span class="dash-stat-number"><?php echo e($stats['aktif']); ?></span><span class="dash-stat-label">Pesanan Aktif</span></div>
       </div>
       <div class="dash-stat-card">
-        <div class="dash-stat-icon" style="background: linear-gradient(135deg, #0EA5E9, #38BDF8);">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-        </div>
-        <div class="dash-stat-info"><span class="dash-stat-number"><?php echo e($stats['wishlist']); ?></span><span class="dash-stat-label">Wishlist</span></div>
-      </div>
-      <div class="dash-stat-card">
         <div class="dash-stat-icon" style="background: linear-gradient(135deg, #10B981, #34D399);">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
         </div>
