@@ -135,11 +135,7 @@ function initHeaderScroll() {
   if (!header) return;
 
   const handleScroll = () => {
-    if (window.scrollY > 40) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
+    header.classList.add('scrolled');
   };
 
   window.addEventListener('scroll', handleScroll, { passive: true });

@@ -269,6 +269,12 @@ button {
   gap: 12px;
 }
 
+.brand-logo-text {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
 /* Circular Brand Logo (User requested: Ubah logo jadi bulet) */
 .brand-logo-img {
   width: 44px;

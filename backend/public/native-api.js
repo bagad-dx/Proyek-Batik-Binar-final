@@ -181,12 +181,14 @@
       try { localStorage.setItem('binar_user', JSON.stringify(me)); } catch (e) {}
       wrap.querySelectorAll('a.btn-pill[href="login.php"]').forEach((el) => el.remove());
       wrap.querySelectorAll('a.nav-icon-btn[href="dashboard.php"]').forEach((el) => el.remove());
+      wrap.querySelectorAll('a.js-header-profile, button.js-header-logout').forEach((el) => el.remove());
       // foto profil bila ada, huruf inisial nama bila belum ada foto
       const initial = ((me.name || me.username || '?') + '').trim().charAt(0).toUpperCase();
       const av = me.avatar
         ? '<img src="' + esc(imgUrl(me.avatar, '')) + '" alt="Foto profil" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 12px rgba(21,42,136,.25);">'
         : '<span style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#152A88,#0B5FA5);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;border:2px solid #fff;box-shadow:0 4px 12px rgba(21,42,136,.25);">' + esc(initial) + '</span>';
       const prof = document.createElement('a');
+      prof.classList.add('js-header-profile');
       prof.href = 'dashboard.php';
       prof.title = 'Akun saya';
       prof.style.cssText = 'display:inline-flex;align-items:center;gap:8px;text-decoration:none;';
@@ -194,6 +196,7 @@
       const out = document.createElement('button');
       out.type = 'button';
       out.className = 'btn-pill btn-pill-royal';
+      out.classList.add('js-header-logout');
       out.style.cssText = 'padding:8px 18px;font-size:.88rem;';
       out.innerHTML = '<span>Logout</span>';
       out.addEventListener('click', doLogout);
@@ -2265,7 +2268,10 @@
   async function guardBelanjaPage() {
     if (!/belanja\.php$/i.test(window.location.pathname) || !document.getElementById('shopGrid')) return false;
     if (!store.token) { window.location.replace('login.php?redirect=belanja.php'); return true; }
-    try { await api('/me'); } catch (e) { store.clear(); window.location.replace('login.php?redirect=belanja.php'); return true; }
+    try { await api('/me'); } catch (e) {
+      if (e && (e.status === 401 || e.status === 403)) { store.clear(); window.location.replace('login.php?redirect=belanja.php'); return true; }
+      return false;
+    }
     return false;
   }
 

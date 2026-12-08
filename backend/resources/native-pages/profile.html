@@ -20,7 +20,7 @@
 <body>
 
   <!-- header dan navbar -->
-  <header class="site-header scrolled" id="siteHeader">
+  <header class="site-header" id="siteHeader">
     <div class="container nav-container">
       <a href="index.php" class="brand-logo" aria-label="Beranda Batik Binar">
         <img src="assets/logo-batik-binar.png" alt="Batik Binar" class="brand-logo-img">
@@ -43,29 +43,7 @@
       </nav>
 
       <!-- Right Action Buttons -->
-      <div class="nav-actions" id="navActions">
-        <!-- User Avatar & Name -->
-        <a href="dashboard.php" class="nav-user-profile" aria-label="Profil Pengguna">
-          <div class="nav-icon-btn" style="background-color: var(--color-accent); color: white; flex-shrink: 0;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-          </div>
-          <div class="nav-user-info">
-            <span class="nav-user-name">Bagas</span>
-            <span class="nav-user-role">Akfareza</span>
-          </div>
-        </a>
-
-        <!-- Logout Button -->
-        <a href="login.php" class="btn-pill btn-pill-blue btn-logout" style="padding: 8px 18px; font-size: 0.88rem;" onclick="return confirm('Yakin ingin keluar?');">
-          <span>Logout</span>
-        </a>
-      </div>
-
-      <!-- Guest Actions (shown when not logged in) -->
-      <div class="nav-actions nav-actions-guest" id="navActionsGuest" style="display: none;">
+      <div class="nav-actions">
         <a href="dashboard.php" class="nav-icon-btn" aria-label="Dashboard" style="background-color: var(--color-accent); color: white;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -82,7 +60,6 @@
           </div>
         </a>
       </div>
-
       <!-- Mobile Hamburger Toggle -->
       <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Buka menu navigasi" type="button">
         <span></span><span></span><span></span>
