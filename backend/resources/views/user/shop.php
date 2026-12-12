@@ -18,7 +18,6 @@
   <div class="service-card">
     <div class="service-img-box">
       <a href="<?php echo e(route('shop.show', $p)); ?>"><img src="<?php echo e($img($p->gambar, 'https://i.pinimg.com/1200x/7b/7d/a7/7b7da76e1d305f43cf9ddda3e83f8bc3.jpg')); ?>" alt="<?php echo e($p->nama); ?>"></a>
-      <div class="service-icon-badge" style="font-size:.7rem;font-weight:800;"><?php echo e($p->category->nama ?? 'Batik'); ?></div>
     </div>
     <div class="service-body">
       <a href="<?php echo e(route('shop.show', $p)); ?>"><h3 class="service-title"><?php echo e($p->nama); ?></h3></a>

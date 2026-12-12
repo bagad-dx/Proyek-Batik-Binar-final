@@ -78,6 +78,7 @@
           <li><a href="<?php echo e(route('home')); ?>#proses" class="nav-link">Proses</a></li>
           <li><a href="<?php echo e(route('koleksi.index')); ?>" class="nav-link <?php echo e(request()->routeIs('koleksi.*') ? 'active' : ''); ?>">Koleksi</a></li>
           <li><a href="<?php echo e(route('home')); ?>#galeri" class="nav-link">Galeri</a></li>
+          <li><a href="<?php echo e(route('profile.page')); ?>" class="nav-link <?php echo e(request()->routeIs('profile.page') ? 'active' : ''); ?>">Profil</a></li>
           <li><a href="<?php echo e(route('shop.index')); ?>" class="nav-link <?php echo e(request()->routeIs('shop.*', 'user.checkout', 'user.checkout.*', 'user.catalog', 'user.orders.*') ? 'active' : ''); ?>">Belanja</a></li>
         </ul>
       </nav>

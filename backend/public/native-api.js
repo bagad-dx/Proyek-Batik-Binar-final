@@ -165,6 +165,7 @@
     const wraps = $$('.nav-actions');
     if (!wraps.length) return;
     const wrap = wraps[0];
+    if (wrap.querySelector('form[action*="logout"]')) return;
     const paintGuest = () => {
       if (!wrap.querySelector('a.btn-pill[href="login.php"]')) {
         const a = document.createElement('a');
@@ -1279,7 +1280,12 @@
       if (!store.token) { toast('Login dulu untuk membuka keranjang.', 'info'); setTimeout(() => { window.location.href = 'login.php'; }, 900); return; }
       renderCartDrawer();
     });
-    actions.insertBefore(btn, actions.firstChild);
+    const firstAction = actions.firstElementChild;
+    if (firstAction && firstAction.nextElementSibling) {
+      actions.insertBefore(btn, firstAction.nextElementSibling);
+    } else {
+      actions.appendChild(btn);
+    }
     refreshWishlistState().then(() => {
       paintHearts(document);
       const grid = document.getElementById('shopGrid');

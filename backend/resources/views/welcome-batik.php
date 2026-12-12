@@ -8,7 +8,6 @@
   <section class="hero-wrapper" id="beranda">
     <div class="container hero-container">
       <div class="hero-content-col reveal">
-        <span class="hero-tagline-capsule"><?php echo e(site_content('hero_badge', 'WARISAN • PESISIR • MAHASENI')); ?></span>
         <h1 class="hero-heading"><?php echo site_content('hero_title', 'Warisan Batik <br><span class="text-accent">Indramayu</span>, Untuk <br>Generasi Masa Kini'); ?></h1>
         <p class="hero-desc"><?php echo site_content('hero_desc', 'Menghadirkan keindahan wastra otentik pesisir Dermayon.'); ?></p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
