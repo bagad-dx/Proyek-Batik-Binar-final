@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', 'Kelola Chatbot'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Superadmin &bull; Chatbot</span>
+  <!-- <span class="section-eyebrow-pill">Superadmin &bull; Chatbot</span> -->
   <h2 class="section-main-heading">Kelola Chatbot Binar</h2>
   <p style="color:var(--color-text-muted)">Atur nama, sapaan, status bot + daftar jawaban otomatis (FAQ). FAQ kustom diprioritaskan di atas jawaban bawaan.</p>
 </div>

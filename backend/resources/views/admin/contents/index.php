@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', 'Kelola Konten Website'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Konten</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Konten</span> -->
   <h2 class="section-main-heading">Kelola Semua Postingan Website</h2>
   <p style="color:var(--color-text-muted)">Ubah teks & foto Home, Tentang, Proses, judul Koleksi/Galeri, banner ajakan, dan kontak — langsung tampil di website.</p>
 </div>

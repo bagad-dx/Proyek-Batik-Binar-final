@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', 'Kategori'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Kategori</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Kategori</span> -->
   <h2 class="section-main-heading">Kategori Produk</h2>
 </div>
 <div class="backend-card" style="max-width:640px;margin-bottom:18px">

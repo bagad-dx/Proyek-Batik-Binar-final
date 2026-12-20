@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', 'Chat Pembeli'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Chat</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Chat</span> -->
   <h2 class="section-main-heading">Chat Pembeli</h2>
   <p style="color:var(--color-text-muted)">Balas pertanyaan pembeli seputar transaksi mereka.</p>
 </div>

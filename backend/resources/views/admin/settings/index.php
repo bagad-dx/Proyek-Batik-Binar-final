@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', 'Pengaturan Toko'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Toko</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Toko</span> -->
   <h2 class="section-main-heading">Pengaturan Toko</h2>
   <p style="color:var(--color-text-muted)">Link ini dipakai tombol <b>Beli via Shopee</b> di halaman pembeli bila produk tidak punya link Shopee sendiri.</p>
 </div>

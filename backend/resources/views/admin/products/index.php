@@ -1,11 +1,11 @@
 <?php $__env->startSection('title', 'Kelola Produk'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Jual Beli</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Jual Beli</span> -->
   <h2 class="section-main-heading">Produk Jual Beli</h2>
 </div>
 <div class="backend-actions">
-  <a href="<?php echo e(route('admin.products.create')); ?>" class="btn-pill btn-pill-blue"><span>+ Tambah Produk</span><span class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span></a>
+  <a href="<?php echo e(route('admin.products.create')); ?>" class="btn-pill btn-pill-blue"style="color:#fff"><span>+ Tambah Produk</span><span class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span></a>
 </div>
 <div class="backend-card" style="margin-bottom:18px">
   <form method="GET">
@@ -26,7 +26,7 @@
         <td style="text-align:center"><?php echo e($p->stok); ?></td>
         <td style="text-align:center"><span class="role-pill"><?php echo e($p->status); ?></span></td>
         <td style="text-align:center;white-space:nowrap">
-          <a href="<?php echo e(route('admin.products.edit',$p)); ?>" class="btn-pill btn-pill-blue" style="padding:6px 14px;font-size:.8rem"><span>Edit</span></a>
+          <a href="<?php echo e(route('admin.products.edit',$p)); ?>" class="btn-pill btn-pill-blue" style="padding:6px 14px;font-size:.8rem;color:#fff"><span>Edit</span></a>
           <form method="POST" action="<?php echo e(route('admin.products.destroy',$p)); ?>" style="display:inline" onsubmit="return confirm('Hapus?')"><?php echo csrf_field(); ?> <?php echo method_field('DELETE'); ?><button type="submit" class="btn-pill btn-pill-royal" style="padding:6px 14px;font-size:.8rem"><span>Hapus</span></button></form>
         </td>
       </tr>

@@ -57,11 +57,11 @@
 </div>
 
 <div class="backend-actions">
-  <a href="<?php echo e(route('admin.products.index')); ?>" class="btn btn-primary"><span>Kelola Produk</span></a>
-  <a href="<?php echo e(route('admin.galleries.index')); ?>" class="btn btn-accent"><span>Kelola Galeri</span></a>
-  <a href="<?php echo e(route('admin.motifs.index')); ?>" class="btn btn-accent"><span>Kelola Motif</span></a>
+  <a href="<?php echo e(route('admin.products.index')); ?>" class="btn btn-outline"><span>Kelola Produk</span></a>
+  <a href="<?php echo e(route('admin.galleries.index')); ?>" class="btn btn-outline"><span>Kelola Galeri</span></a>
+  <a href="<?php echo e(route('admin.motifs.index')); ?>" class="btn btn-outline"><span>Kelola Motif</span></a>
   <a href="<?php echo e(route('admin.categories.index')); ?>" class="btn btn-outline"><span>Kategori</span></a>
-  <a href="<?php echo e(route('admin.orders.index')); ?>" class="btn btn-primary"><span>Pesanan</span></a>
+  <a href="<?php echo e(route('admin.orders.index')); ?>" class="btn btn-outline"><span>Pesanan</span></a>
   <a href="<?php echo e(route('admin.settings.index')); ?>" class="btn btn-outline"><span>Link Shopee Toko</span></a>
   <a href="<?php echo e(route('admin.contents.index')); ?>" class="btn btn-outline"><span>Kelola Konten Website</span></a>
 </div>

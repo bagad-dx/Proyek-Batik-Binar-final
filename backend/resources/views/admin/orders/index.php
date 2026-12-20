@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', 'Pesanan Masuk'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Transaksi</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Transaksi</span> -->
   <h2 class="section-main-heading">Pesanan Masuk</h2>
 </div>
 <div class="backend-card" style="margin-bottom:18px">

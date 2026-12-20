@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', ($faq->exists ? 'Edit' : 'Tambah') . ' FAQ Chatbot'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Superadmin &bull; Chatbot</span>
+  <!-- <span class="section-eyebrow-pill">Superadmin &bull; Chatbot</span> -->
   <h2 class="section-main-heading"><?php echo e($faq->exists ? 'Edit' : 'Tambah'); ?> Jawaban Otomatis</h2>
 </div>
 <div class="backend-card" style="max-width:640px;">

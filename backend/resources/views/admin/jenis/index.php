@@ -1,8 +1,8 @@
 <?php $__env->startSection('title', 'Jenis Produk'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Jenis Produk</span>
-  <h2 class="section-main-heading">Jenis Produk <span class="service-meta-text">(filter belanja ala Raka)</span></h2>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Jenis Produk</span> -->
+  <h2 class="section-main-heading">Jenis Produk</h2>
 </div>
 <div class="backend-card" style="max-width:640px;margin-bottom:18px">
   <form method="POST" action="<?php echo e(route('admin.jenis.store')); ?>">

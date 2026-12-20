@@ -485,10 +485,14 @@ body.panel .sidebar-back:hover {
 }
 
 .btn-primary {
-  background: var(--admin-primary);
   color: #fff;
+  background: var(--admin-primary);
+  
 }
-.btn-primary:hover { background: #1a35a8; transform: translateY(-1px); }
+.btn-primary:hover { 
+  background: #1a35a8; 
+  transform: translateY(-1px); 
+}
 
 .btn-accent {
   background: var(--admin-accent);

@@ -11,7 +11,7 @@
 ?>
 
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; OTP</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; OTP</span> -->
   <h2 class="section-main-heading">Pengaturan Pengiriman OTP</h2>
   <p style="color:var(--color-text-muted)">Email digunakan untuk OTP pendaftaran. Kredensial WhatsApp tetap tersedia untuk pengujian pengiriman dari panel ini. Isi kredensial di bawah, lalu klik <b>Kirim Tes</b> untuk memastikan berhasil.</p>
 </div>
