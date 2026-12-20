@@ -2,7 +2,7 @@
 <?php $__env->startSection('content'); ?>
 <?php $img = fn($path, $fb) => $path ? (str_starts_with($path,'http') ? $path : asset('storage/'.$path)) : $fb; ?>
 <div class="services-header reveal">
-  <span class="section-eyebrow-pill">JUAL BELI • TOKO WASATRA</span>
+  <!-- <span class="section-eyebrow-pill">JUAL BELI • TOKO WASATRA</span> -->
   <h2 class="section-main-heading">Belanja Batik Otentik</h2>
   <p style="color:var(--color-text-muted);font-size:1.05rem;">Postingan dikelola admin. Klik gambar untuk detail, tombol Beli untuk checkout.</p>
 </div>
