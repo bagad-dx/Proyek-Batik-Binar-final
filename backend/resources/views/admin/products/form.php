@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', ($product->exists ? 'Edit' : 'Tambah') . ' Produk'); ?>
 <?php $__env->startSection('content'); ?>
 <div class="services-header">
-  <span class="section-eyebrow-pill">Admin &bull; Produk</span>
+  <!-- <span class="section-eyebrow-pill">Admin &bull; Produk</span> -->
   <h2 class="section-main-heading"><?php echo e($product->exists ? 'Edit' : 'Tambah'); ?> Produk</h2>
 </div>
 <div class="backend-card" style="max-width:640px">
@@ -22,7 +22,7 @@
     <div class="form-group"><label class="form-label">Gambar (jpg/png max 2MB)</label><div class="input-wrapper"><input type="file" name="gambar" class="form-control"></div></div>
     <div class="backend-actions">
       <button type="submit" class="btn-pill btn-pill-blue"><span>Simpan</span><span class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span></button>
-      <a href="<?php echo e(route('admin.products.index')); ?>" class="btn-pill btn-pill-royal"><span>Kembali</span><span class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span></a>
+      <a href="<?php echo e(route('admin.products.index')); ?>" class="btn-pill btn-pill-royal" style="color: #fff;"><span>Kembali</span><span class="btn-arrow-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span></a>
     </div>
   </form>
 </div>
